@@ -34,7 +34,7 @@ header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
 @media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--panel);border-radius:14px;padding:14px}
 #chart{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+#chart text{font:13px Inter,system-ui,sans-serif}#chart text:not([fill]){fill:var(--ink)}
 #chart text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
 .ctl{display:grid;gap:14px}
@@ -155,7 +155,7 @@ footer{font-size:13px;color:var(--mute)}
 <details><summary>5. Avec <i>E</i><sub>0</sub> = 1, on relève <i>s</i>(+∞) = 3, un premier maximum à 3,49 et une pseudo-période de 3,6 s. Identifiez <i>K</i>, <i>m</i> et <i>ω</i><sub>0</sub>.</summary><p><i>K</i> = 3. <i>D</i><sub>1%</sub> = 0,49/3 ≈ 16 %, donc <i>m</i> ≈ 0,5. <i>ω</i><sub>p</sub> = 2π/3,6 ≈ 1,75 rad/s, donc <i>ω</i><sub>0</sub> = <i>ω</i><sub>p</sub>/√(1−0,5²) ≈ 2 rad/s. Vérifiez avec les curseurs.</p></details>
 <details><summary>6. Sur un relevé sans dépassement, comment savoir si c'est un 1<sup>er</sup> ordre ou un 2<sup>e</sup> ordre apériodique ?</summary><p>On regarde la tangente à l'origine : non nulle pour un 1<sup>er</sup> ordre, horizontale pour un 2<sup>e</sup> ordre (début de courbe « en S »).</p></details>
 <p></p>
-<footer>Notations du cours « Étude temporelle des systèmes » de S2I : <i>e</i>(<i>t</i>) = <i>E</i><sub>0</sub>.<i>h<sub>e</sub></i>(<i>t</i>), conditions de Heaviside, amortissement noté <i>m</i>.</footer>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I : <i>e</i>(<i>t</i>) = <i>E</i><sub>0</sub>.<i>h<sub>e</sub></i>(<i>t</i>), conditions de Heaviside, amortissement noté <i>m</i>. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
 </div>
 </div></section>
 

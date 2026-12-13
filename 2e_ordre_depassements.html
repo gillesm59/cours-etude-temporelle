@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépassements du 2e ordre</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : dépassements et pseudo-période de la réponse indicielle d'un système du deuxième ordre peu amorti (m < 1). On règle le coefficient d'amortissement m et la pulsation propre ω0 ; la page repère les extrema aux instants tk = k.π/ωp, cote D1, D2 et la pseudo-période Tp, et place le point courant sur l'abaque des dépassements relatifs D1 %, D2 %, D3 % en fonction de m. Mode sombre, simulateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Dépassements et pseudo-période du 2<sup>e</sup> ordre</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>En régime pseudo-périodique (<i>m</i> &lt; 1), la réponse oscille autour de sa valeur finale. Réglez <i>m</i> et <i>ω</i><sub>0</sub> : les extrema se placent à intervalles réguliers et leurs dépassements décroissent en progression géométrique.</p>
+<div class="eq">
+<span><i>H</i>(<i>p</i>) = <span class="frac"><span><i>K</i></span><span>1 + <span class="frac"><span>2.<i>m</i></span><span><i>ω</i><sub>0</sub></span></span>.<i>p</i> + <span class="frac"><span><i>p</i><sup>2</sup></span><span><i>ω</i><sub>0</sub><sup>2</sup></span></span></span></span></span>
+<span><i>ω</i><sub>p</sub> = <i>ω</i><sub>0</sub>.√(1 − <i>m</i>²)</span>
+</div>
+
+<div class="main">
+<div class="card">
+<h3>Réponse indicielle réduite <i>s</i>(<i>t</i>)/(<i>K</i>.<i>E</i><sub>0</sub>)</h3>
+<svg id="chart" class="ch" role="img" aria-label="Réponse indicielle avec extrema, dépassements et pseudo-période"></svg>
+<h3>Abaque des dépassements relatifs en fonction de <i>m</i></h3>
+<svg id="ab" class="ch sm" role="img" aria-label="Dépassements relatifs D1, D2, D3 en fonction de m"></svg>
+<p class="hint">Glissez sur l'abaque pour changer <i>m</i>.</p>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="sl"><label for="m"><span>Coefficient d'amortissement <i>m</i></span> <output id="om"></output></label><input id="m" type="range" min="0.05" max="0.95" step="0.01" value="0.25"></div>
+<div class="sl"><label for="w"><span>Pulsation propre <i>ω</i><sub>0</sub></span> <span><output id="ow"></output> <small>rad/s</small></span></label><input id="w" type="range" min="0.5" max="10" step="0.1" value="2"></div>
+<div class="btns"><button id="b5">D1 = 5 %</button><button id="b10">D1 = 10 %</button><button id="b20">D1 = 20 %</button></div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig"><span>Pseudo-pulsation</span><b><i>ω</i><sub>p</sub> = <i>ω</i><sub>0</sub>.√(1−<i>m</i>²) = <em id="fwp"></em></b></div>
+<div class="fig a"><span>Pseudo-période</span><b><i>T</i><sub>p</sub> = 2π/<i>ω</i><sub>p</sub> = <em id="fTp"></em></b></div>
+<div class="fig a"><span>Instants des extrema</span><b><i>t<sub>k</sub></i> = <i>k</i>.π/<i>ω</i><sub>p</sub> ; <i>t</i><sub>1</sub> = <em id="ft1"></em></b></div>
+<div class="fig a"><span>Premier dépassement relatif</span><b><i>D</i><sub>1%</sub> = e<sup>−π.<i>m</i>/√(1−<i>m</i>²)</sup> = <em id="fD1"></em></b></div>
+<div class="fig"><span>Dépassements suivants</span><b><i>D</i><sub><i>k</i>%</sub> = (<i>D</i><sub>1%</sub>)<sup><i>k</i></sup> ; <i>D</i><sub>2%</sub> = <em id="fD2"></em></b></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cX" checked><span class="sw" style="border-color:var(--acc);border-top-style:dotted"></span><span>Extrema et instants <i>t<sub>k</sub></i></span></label>
+<label><input type="checkbox" id="cD" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cotes <i>D</i><sub>1</sub> et <i>D</i><sub>2</sub></span></label>
+<label><input type="checkbox" id="cTp" checked><span class="sw" style="border-color:var(--ink)"></span><span>Pseudo-période <i>T</i><sub>p</sub></span></label>
+<label><input type="checkbox" id="cEnv"><span class="sw" style="border-color:var(--env);border-top-style:dotted"></span><span>Enveloppes 1 ± e<sup>−<i>m</i>.<i>ω</i><sub>0</sub>.<i>t</i></sup>/√(1−<i>m</i>²)</span></label>
+<label><input type="checkbox" id="c5"><span class="sw" style="border-color:var(--band);border-top-width:10px"></span><span>Bande ±5 %</span></label>
+<label><input type="checkbox" id="cFix"><span>Axe du temps fixe (0 à 20 s)</span></label>
+</div>
+<div class="card ctl"><div class="btns"><button id="bRst">Valeurs initiales</button></div></div>
+</div>
+</div>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li>Les extrema ont lieu aux instants <b><i>t<sub>k</sub></i> = <i>k</i>.π/<i>ω</i><sub>p</sub> = <i>k</i>.<i>T</i><sub>p</sub>/2</b> : ils sont régulièrement espacés d'une demi-pseudo-période.</li>
+<li>Les extrema impairs (<i>k</i> = 1, 3, …) sont au-dessus de la valeur finale, les pairs en dessous.</li>
+<li>Le premier dépassement relatif <b><i>D</i><sub>1%</sub> = e<sup>−π.<i>m</i>/√(1−<i>m</i>²)</sup></b> ne dépend que de <i>m</i>, jamais de <i>ω</i><sub>0</sub>.</li>
+<li>Les dépassements suivants forment une suite géométrique : <b><i>D<sub>k</sub></i><sub>%</sub> = (<i>D</i><sub>1%</sub>)<sup><i>k</i></sup></b>, donc <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>D</i><sub>1%</sub>.</li>
+<li>Repères à connaître : <b><i>m</i> ≈ 0,69 → <i>D</i><sub>1%</sub> = 5 %</b> ; <i>m</i> ≈ 0,59 → 10 % ; <i>m</i> = 0,5 → 16 %.</li>
+<li>Pour identifier <i>m</i> à partir d'un dépassement mesuré : <b><i>m</i> = −ln <i>D</i><sub>1%</sub> / √(π² + ln² <i>D</i><sub>1%</sub>)</b>.</li>
+<li>À <i>m</i> fixé, augmenter <i>ω</i><sub>0</sub> resserre les oscillations (<i>T</i><sub>p</sub> diminue) sans changer leur amplitude relative.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Réglez <i>m</i> pour obtenir <i>D</i><sub>1%</sub> = 5 %. Combien vaut alors <i>D</i><sub>2%</sub> ?</summary><p><i>m</i> ≈ 0,69 et <i>D</i><sub>2%</sub> = 0,05² = 0,25 % : le deuxième dépassement est invisible à l'œil.</p></details>
+<details><summary>2. Doublez <i>ω</i><sub>0</sub>. Que deviennent <i>t</i><sub>1</sub>, <i>T</i><sub>p</sub> et <i>D</i><sub>1%</sub> ?</summary><p><i>t</i><sub>1</sub> et <i>T</i><sub>p</sub> sont divisés par 2, <i>D</i><sub>1%</sub> ne change pas.</p></details>
+<details><summary>3. On mesure <i>D</i><sub>1%</sub> = 30 %. Que vaut <i>m</i> ?</summary><p><i>m</i> = −ln 0,3/√(π² + ln² 0,3) = 1,204/3,364 ≈ 0,36. Vérifiez sur l'abaque.</p></details>
+<details><summary>4. Avec <i>m</i> ≈ 0,36, le premier maximum est atteint à <i>t</i><sub>1</sub> = 1 s. Que vaut <i>ω</i><sub>0</sub> ?</summary><p><i>ω</i><sub>p</sub> = π/<i>t</i><sub>1</sub> ≈ 3,14 rad/s, donc <i>ω</i><sub>0</sub> = <i>ω</i><sub>p</sub>/√(1 − 0,36²) ≈ 3,37 rad/s.</p></details>
+<details><summary>5. Sur un relevé, <i>D</i><sub>1</sub> = 0,8 et <i>D</i><sub>2</sub> = 0,32. Est-ce cohérent avec un 2<sup>e</sup> ordre ?</summary><p>Il faut <i>D</i><sub>2</sub>/<i>D</i><sub>1</sub> = <i>D</i><sub>1%</sub>. Ici le rapport vaut 0,4 : c'est cohérent si la valeur finale vaut 2 (<i>D</i><sub>1%</sub> = 0,8/2 = 40 %).</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I : amortissement noté <i>m</i>, <i>D<sub>k</sub></i> dépassement absolu, <i>D<sub>k</sub></i><sub>%</sub> dépassement relatif à la valeur finale. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const svg=$('chart'),ab=$('ab');
+const INIT={m:0.25,w:2};
+const P=()=>({m:+$('m').value,w:+$('w').value});
+function draw(){
+const p=P(),r=Math.sqrt(1-p.m*p.m),wp=p.w*r,Tp=2*Math.PI/wp,D=Dm(p.m),tr=trw(p.m)/p.w;
+$('om').textContent=fr(p.m,2);$('ow').textContent=fr(p.w,1);
+$('fwp').textContent=fr(wp)+' rad/s';$('fTp').textContent=fr(Tp)+' s';$('ft1').textContent=fr(Tp/2)+' s';
+$('fD1').textContent=fr(100*D,1)+' %';$('fD2').textContent=fr(100*D*D,D*D<0.01?2:1)+' %';
+const tmax=$('cFix').checked?20:niceMax(Math.max(1.1*tr,2.4*Tp));
+const F=frame(svg,{xmax:tmax,ymax:niceMax(1.12*(1+D)*($('cTp').checked?1.1:1)),ylabel:''});
+if(F){const {X,Y,el,lab,path,cote,H,B,L,W,R}=F;
+if($('c5').checked)band(F,1);
+el('line',{x1:L,x2:W-R,y1:Y(1),y2:Y(1),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'6 5'});
+if($('cEnv').checked)for(const sg of [1,-1])el('path',{d:path(t=>1+sg*Math.exp(-p.m*p.w*t)/r),fill:'none',stroke:'var(--env)','stroke-width':1.6,'stroke-dasharray':'2 4'});
+el('path',{d:path(t=>rn(p.w*t,p.m)),fill:'none',stroke:'var(--s)','stroke-width':3.2,'stroke-linejoin':'round'});
+const tk=k=>k*Math.PI/wp,sk=k=>1-(-D)**k;
+if($('cX').checked){for(let k=1;k<=12&&tk(k)<=tmax;k++){if(D**k<0.002&&k>2)break;
+const x=X(tk(k)),y=Y(sk(k));
+if(k<=4){el('line',{x1:x,x2:x,y1:y,y2:H-B,stroke:'var(--acc)','stroke-width':1,'stroke-dasharray':'2 3'});
+const sp=X(tk(1))-X(0)>22;if(sp||k===1)lab(x,H-2,'t'+k,'var(--acc)',{'text-anchor':'middle','font-weight':700})}
+el('circle',{cx:x,cy:y,r:5,fill:k%2?'var(--acc)':'var(--panel)',stroke:'var(--acc)','stroke-width':2})}}
+if($('cD').checked){for(const k of [1,2]){if(tk(k)>tmax)continue;const x=X(tk(k)),y=Y(sk(k)),y1=Y(1);
+el('line',{x1:x-24,x2:x+24,y1:y,y2:y,stroke:'var(--ink)','stroke-width':1.5});
+if(Math.abs(y1-y)>14)cote(x+14,y,x+14,y1);
+lab(x+22,(y+y1)/2+5,`D${k} = ${fr(100*D**k,1)} %`,'var(--ink)')}}
+if($('cTp').checked&&tk(3)<=tmax){const xa=X(tk(1)),xb=X(tk(3)),yc=Y(1+D)-18;
+for(const x of [xa,xb])el('line',{x1:x,x2:x,y1:H-B,y2:yc-8,stroke:'var(--ink)','stroke-width':1.5});
+cote(xa,yc,xb,yc);lab((xa+xb)/2,yc-6,'Tp = '+fr(Tp)+' s','var(--ink)',{'text-anchor':'middle','font-weight':700,'font-size':15})}
+}
+// abaque
+const G=frame(ab,{xmax:1,xticks:[0,0.2,0.4,0.6,0.8,1],ymax:100,yticks:[0,20,40,60,80,100],xlabel:'m',L:40});
+if(G){const {X,Y,el,lab,path,H,B,L}=G;
+const cols=['var(--acc)','var(--s)','var(--mute)'];
+for(const k of [1,2,3]){el('path',{d:path(m=>100*Dm(m)**k),fill:'none',stroke:cols[k-1],'stroke-width':k===1?3:2});
+const ml=[0.4,0.22,0.1][k-1];lab(X(ml)+6,Y(100*Dm(ml)**k)-6,`D${k} %`,cols[k-1])}
+for(const v of [5,10]){el('line',{x1:L,x2:X(1),y1:Y(v),y2:Y(v),stroke:'var(--acc)','stroke-width':1,'stroke-dasharray':'2 4'});lab(X(0.93),Y(v)-3,v+' %','var(--acc)',{'text-anchor':'end','font-size':12})}
+const x=X(p.m);el('line',{x1:x,x2:x,y1:Y(100),y2:H-B,stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'6 4'});
+el('line',{x1:L,x2:x,y1:Y(100*D),y2:Y(100*D),stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 3'});
+for(const k of [1,2,3])el('circle',{cx:x,cy:Y(100*D**k),r:k===1?6:4,fill:cols[k-1]});
+const right=p.m<0.6;lab(x+(right?8:-8),Y(100*D)-8,`m = ${fr(p.m,2)} ; D1 = ${fr(100*D,1)} %`,'var(--acc)',right?{}:{'text-anchor':'end'});
+ab._inv=G.inv}
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);ro.observe(ab);
+for(const id of ['m','w'])$(id).addEventListener('input',draw);
+for(const id of ['cX','cD','cTp','cEnv','c5','cFix'])$(id).addEventListener('change',draw);
+dragOn(ab,x=>{if(!ab._inv)return;$('m').value=Math.max(0.05,Math.min(0.95,ab._inv(x))).toFixed(2);draw()});
+const mD=D=>-Math.log(D)/Math.sqrt(Math.PI**2+Math.log(D)**2);
+$('b5').addEventListener('click',()=>{$('m').value=mD(0.05).toFixed(2);draw()});
+$('b10').addEventListener('click',()=>{$('m').value=mD(0.10).toFixed(2);draw()});
+$('b20').addEventListener('click',()=>{$('m').value=mD(0.20).toFixed(2);draw()});
+$('bRst').addEventListener('click',()=>{$('m').value=INIT.m;$('w').value=INIT.w;draw()});
+theme();draw();
+}
+</script>
+</body>
+</html>

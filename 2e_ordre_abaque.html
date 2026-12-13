@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abaque du temps de réponse du 2e ordre</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : abaque du temps de réponse réduit tr5%.ω0 d'un système du deuxième ordre en fonction du coefficient d'amortissement m, en échelles logarithmiques. Un point mobile sur l'abaque est relié à la réponse indicielle avec sa bande ±5 % ; on voit le minimum vers m ≈ 0,7, les sauts de l'abaque et les asymptotes 3/m et 6.m. Mode sombre, simulateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Abaque du temps de réponse réduit</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Le produit <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ne dépend que de <i>m</i>. Déplacez le point sur l'abaque et regardez, sur la réponse, quel extremum sort encore de la bande ±5 %.</p>
+<div class="eq">
+<span><i>H</i>(<i>p</i>) = <span class="frac"><span><i>K</i></span><span>1 + <span class="frac"><span>2.<i>m</i></span><span><i>ω</i><sub>0</sub></span></span>.<i>p</i> + <span class="frac"><span><i>p</i><sup>2</sup></span><span><i>ω</i><sub>0</sub><sup>2</sup></span></span></span></span></span>
+<span><i>t</i><sub>r5%</sub> = <span class="frac"><span><i>f</i>(<i>m</i>)</span><span><i>ω</i><sub>0</sub></span></span></span>
+</div>
+
+<div class="main">
+<div class="card">
+<h3>Temps de réponse réduit <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> en fonction de <i>m</i></h3>
+<svg id="ab" class="ch" role="img" aria-label="Abaque du temps de réponse réduit en fonction de m, échelles logarithmiques"></svg>
+<p class="hint">Touchez ou glissez sur l'abaque pour choisir <i>m</i>.</p>
+<h3>Réponse indicielle réduite <i>s</i>(<i>t</i>)/(<i>K</i>.<i>E</i><sub>0</sub>)</h3>
+<svg id="chart" class="ch sm" role="img" aria-label="Réponse indicielle correspondante avec bande ±5 %"></svg>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="sl"><label for="m"><span>Coefficient d'amortissement <i>m</i></span> <output id="om"></output></label><input id="m" type="range" min="0" max="1000" step="1" value="500" aria-label="m, échelle logarithmique de 0,05 à 10"></div>
+<div class="sl"><label for="w"><span>Pulsation propre <i>ω</i><sub>0</sub></span> <span><output id="ow"></output> <small>rad/s</small></span></label><input id="w" type="range" min="0.5" max="20" step="0.5" value="2"></div>
+<div class="btns"><button id="b01"><i>m</i> = 0,1</button><button id="b07"><i>m</i> = 0,7</button><button id="b1"><i>m</i> = 1</button><button id="b5"><i>m</i> = 5</button></div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig r"><span>Régime</span><b id="fReg"></b></div>
+<div class="fig a"><span>Lu sur l'abaque</span><b><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> = <i>f</i>(<i>m</i>) = <em id="fTw"></em></b></div>
+<div class="fig a"><span>Temps de réponse à 5 %</span><b><i>t</i><sub>r5%</sub> = <i>f</i>(<i>m</i>)/<i>ω</i><sub>0</sub> = <em id="fTr"></em></b></div>
+<div class="fig"><span>Approximation asymptotique</span><b id="fAs"></b></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cAs" checked><span class="sw" style="border-color:var(--mute);border-top-style:dashed"></span><span>Asymptotes 3/<i>m</i> et 6.<i>m</i></span></label>
+<label><input type="checkbox" id="cX" checked><span class="sw" style="border-color:var(--acc);border-top-style:dotted"></span><span>Extrema hors de la bande</span></label>
+</div>
+</div>
+</div>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li>Le temps de réponse réduit <b><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ne dépend que de <i>m</i></b> : on le lit sur l'abaque, puis <i>t</i><sub>r5%</sub> = <i>f</i>(<i>m</i>)/<i>ω</i><sub>0</sub>.</li>
+<li>Il est <b>minimal pour <i>m</i> ≈ 0,7</b> : <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 3 (2,9 au plus juste).</li>
+<li>Pour <b><i>m</i> = 1</b>, <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 4,75 : c'est la réponse la plus rapide sans dépassement.</li>
+<li>Pour <i>m</i> petit, <b><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 3/<i>m</i></b> (les oscillations mettent longtemps à entrer dans la bande).</li>
+<li>Pour <i>m</i> grand, <b><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 6.<i>m</i></b> (un pôle lent domine, de constante de temps ≈ 2.<i>m</i>/<i>ω</i><sub>0</sub>).</li>
+<li>Les <b>sauts</b> de l'abaque pour <i>m</i> &lt; 0,7 se produisent quand un extremum rentre dans la bande ±5 % : le temps de réponse est alors fixé par un extremum plus précoce.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Lisez <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> pour <i>m</i> = 0,2, puis calculez <i>t</i><sub>r5%</sub> pour <i>ω</i><sub>0</sub> = 10 rad/s.</summary><p><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 13,7, donc <i>t</i><sub>r5%</sub> ≈ 1,4 s.</p></details>
+<details><summary>2. Placez <i>m</i> juste avant puis juste après 0,69. Que se passe-t-il sur la réponse ?</summary><p>Avant, le premier dépassement (un peu plus de 5 %) sort de la bande : <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 4,4. Après, il rentre dans la bande et le temps de réponse chute à ≈ 2,9.</p></details>
+<details><summary>3. On veut <i>t</i><sub>r5%</sub> ≤ 0,5 s sans aucun dépassement. Quelle valeur minimale de <i>ω</i><sub>0</sub> faut-il ?</summary><p>Sans dépassement, le plus rapide est <i>m</i> = 1 : <i>ω</i><sub>0</sub> ≥ 4,75/0,5 = 9,5 rad/s.</p></details>
+<details><summary>4. Même question si on accepte un dépassement de 5 %.</summary><p><i>m</i> ≈ 0,7 : <i>ω</i><sub>0</sub> ≥ 2,9/0,5 ≈ 5,8 rad/s.</p></details>
+<details><summary>5. Pour <i>m</i> = 5, comparez la valeur lue à l'asymptote 6.<i>m</i>.</summary><p>On lit ≈ 29,8, l'asymptote donne 30 : l'approximation est excellente pour <i>m</i> grand.</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I : amortissement noté <i>m</i>, <i>t</i><sub>r5%</sub> temps de réponse à 5 %. Abaque calculé point par point sur la réponse indicielle. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const ab=$('ab'),svg=$('chart');
+const M0=0.05,M1=10,toM=v=>M0*(M1/M0)**(v/1000),toV=m=>Math.round(1000*Math.log(m/M0)/Math.log(M1/M0));
+// abaque calculé une fois
+const AB=[];for(let i=0;i<=1400;i++){const m=M0*(M1/M0)**(i/1400);AB.push([m,trw(m)])}
+const mv=()=>{const v=+$('m').value;const m=toM(v);return Math.abs(m-1)<0.012?1:+m.toPrecision(3)};
+function draw(){
+const m=mv(),w=+$('w').value,tw=trw(m),tr=tw/w,pp=m<1&&!crit(m),D=Dm(m);
+$('om').textContent=fr(m,m<0.1?3:2);$('ow').textContent=fr(w,1);
+$('fReg').innerHTML=pp?'pseudo-périodique (<i>m</i> &lt; 1)':crit(m)?'critique (<i>m</i> = 1)':'apériodique (<i>m</i> &gt; 1)';
+$('fTw').textContent=fr(tw,2);$('fTr').textContent=`${fr(tw,2)}/${fr(w,1)} = ${fr(tr,3)} s`;
+$('fAs').innerHTML=m<0.5?`3/<i>m</i> = <em>${fr(3/m,1)}</em>`:m>1.5?`6.<i>m</i> = <em>${fr(6*m,1)}</em>`:'non valable autour de <i>m</i> ≈ 0,7';
+// abaque
+const A=frame(ab,{xmin:M0,xmax:M1,xlog:true,ylog:true,ymin:1,ymax:100,xticks:[0.05,0.1,0.2,0.5,1,2,5,10],yticks:[1,2,3,5,10,20,30,50,100],xlabel:'m',L:40});
+if(A){const {X,Y,el,lab,path,H,B,L}=A;
+if($('cAs').checked){el('path',{d:path(x=>3/x),fill:'none',stroke:'var(--mute)','stroke-width':1.5,'stroke-dasharray':'7 5'});el('path',{d:path(x=>6*x),fill:'none',stroke:'var(--mute)','stroke-width':1.5,'stroke-dasharray':'7 5'});
+lab(X(0.09),Y(3/0.09)-8,'3/m','var(--mute)');lab(X(6),Y(36)-8,'6.m','var(--mute)',{'text-anchor':'end'})}
+el('path',{d:AB.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+','+Y(Math.max(1,Math.min(100,q[1]))).toFixed(1)).join(''),fill:'none',stroke:'var(--s)','stroke-width':3,'stroke-linejoin':'round'});
+// repères min et m = 1
+el('circle',{cx:X(0.7),cy:Y(trw(0.7)),r:4,fill:'var(--s)'});lab(X(0.7),Y(trw(0.7))+18,'≈ 2,9','var(--s)',{'text-anchor':'middle','font-size':12});
+const x=X(m),y=Y(tw);
+el('line',{x1:x,x2:x,y1:y,y2:H-B,stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+el('line',{x1:L,x2:x,y1:y,y2:y,stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+el('circle',{cx:x,cy:y,r:7,fill:'var(--acc)'});
+const right=m<2;lab(x+(right?10:-10),y-10,`m = ${fr(m,m<0.1?3:2)} ; tr5%.ω0 = ${fr(tw,2)}`,'var(--acc)',right?{}:{'text-anchor':'end'});
+ab._inv=A.inv}
+// réponse
+const tmax=niceMax(Math.max(1.3*tr,pp?2.2*Math.PI/(w*Math.sqrt(1-m*m)):0));
+const F=frame(svg,{xmax:tmax,ymax:niceMax(1.1*(1+D))});
+if(F){const {X,Y,el,lab,path,H,B,W}=F;band(F,1);
+el('path',{d:path(t=>rn(w*t,m)),fill:'none',stroke:'var(--s)','stroke-width':3,'stroke-linejoin':'round'});
+if($('cX').checked&&pp){const wp=w*Math.sqrt(1-m*m);for(let k=1;D**k>0.05&&k*Math.PI/wp<=tmax;k++){const t=k*Math.PI/wp;el('circle',{cx:X(t),cy:Y(1-(-D)**k),r:5,fill:'var(--acc)'});if(X(Math.PI/wp)-X(0)>18||k===1)lab(X(t),Y(1-(-D)**k)+(k%2?-9:18),'k='+k,'var(--acc)',{'text-anchor':'middle','font-size':12})}}
+if(tr<=tmax){const x5=X(tr);el('line',{x1:x5,x2:x5,y1:Y(rn(w*tr,m)),y2:H-B,stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 4'});el('circle',{cx:x5,cy:Y(rn(w*tr,m)),r:5,fill:'var(--panel)',stroke:'var(--acc)','stroke-width':2.5});
+lab(x5+(x5>W*0.7?-6:6),H-B-8,'tr5% = '+fr(tr,3)+' s','var(--acc)',x5>W*0.7?{'text-anchor':'end'}:{})}}
+}
+const ro=new ResizeObserver(draw);ro.observe(ab);ro.observe(svg);
+for(const id of ['m','w'])$(id).addEventListener('input',draw);
+for(const id of ['cAs','cX'])$(id).addEventListener('change',draw);
+dragOn(ab,x=>{if(!ab._inv)return;$('m').value=Math.max(0,Math.min(1000,toV(ab._inv(x))));draw()});
+const setM=m=>{$('m').value=toV(m);draw()};
+$('b01').addEventListener('click',()=>setM(0.1));$('b07').addEventListener('click',()=>setM(0.7));$('b1').addEventListener('click',()=>setM(1));$('b5').addEventListener('click',()=>setM(5));
+$('m').value=toV(0.3);
+theme();draw();
+}
+</script>
+</body>
+</html>
