@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linéarité d'un système</title>
-<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : caractéristique s(+∞) = f(e(+∞)) d'un système, relevée par essais successifs à des échelons d'amplitudes différentes comme sur un système réel, puis principe de superposition. Systèmes proposés : linéaire, actionneur saturé, frottement sec (seuil), butée mécanique.">
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : caractéristique s(+∞) = f(e(+∞)) d'un système, relevée par essais successifs à des échelons d'amplitudes différentes comme sur un système réel, puis principe de superposition. Systèmes proposés : linéaire, saturation, seuil, hystérésis. Le principe de superposition est illustré sur le système linéaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +85,7 @@ svg.ch.sm{height:clamp(200px,30vh,300px)}
 .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;margin-top:14px}
 .chain .blk{border:2px solid var(--ink);border-radius:6px;padding:10px 16px;background:var(--panel)}
 .chain .ar{color:var(--mute)}
-:root{--g:light-dark(#178a4c,#5fd69a);--o:light-dark(#b35c00,#ffb357)}
+:root{--sol:light-dark(rgba(75,103,114,.6),rgba(157,188,200,.6));--g:light-dark(#178a4c,#5fd69a);--o:light-dark(#b35c00,#ffb357)}
 .fig>span.verdict{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700}
 .sysd{font-size:14px;color:var(--mute);margin:0 2px}
 button:disabled{opacity:.45;cursor:default}
@@ -117,13 +117,14 @@ ol.props{padding-left:22px;margin:0 0 14px}ol.props li{margin-bottom:6px}
 <div class="ctl">
 <div class="card ctl">
 <div class="seg" role="group" aria-label="Partie"><button id="mC" aria-pressed="true">Caractéristique</button><button id="mS" aria-pressed="false">Superposition</button></div>
-<div class="opts" role="radiogroup" aria-label="Système">
+<div id="sysBox" class="ctl" style="gap:6px"><div class="opts" role="radiogroup" aria-label="Système">
 <label><input type="radio" name="sys" value="lin" checked><span>Système A : linéaire</span></label>
-<label><input type="radio" name="sys" value="act"><span>Système B : actionneur saturé</span></label>
-<label><input type="radio" name="sys" value="seuil"><span>Système C : frottement sec</span></label>
-<label><input type="radio" name="sys" value="butee"><span>Système D : butée mécanique</span></label>
+<label><input type="radio" name="sys" value="sat"><span>Système B : saturation</span></label>
+<label><input type="radio" name="sys" value="seuil"><span>Système C : seuil</span></label>
+<label><input type="radio" name="sys" value="hyst"><span>Système D : hystérésis</span></label>
 </div>
-<p class="sysd" id="sysDesc"></p>
+<p class="sysd" id="sysDesc"></p></div>
+<p class="sysd" id="supDesc" hidden>Le principe de superposition est illustré sur le système A, linéaire.</p>
 </div>
 
 <div id="ctlC" class="ctl">
@@ -137,9 +138,8 @@ ol.props{padding-left:22px;margin:0 0 14px}ol.props li{margin-bottom:6px}
 <div class="fig"><span>Points relevés</span><b id="fN">0</b></div>
 </div>
 <div class="card opts">
-<label><input type="checkbox" id="cNorm"><span class="sw" style="border-color:var(--s)"></span><span>Tracer <i>s</i>(<i>t</i>)/<i>E</i><sub>0</sub> (réponses ramenées à un échelon unitaire)</span></label>
 <label><input type="checkbox" id="cLine"><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><span>Droite passant par l'origine et le dernier point</span></label>
-<label><input type="checkbox" id="cTh"><span class="sw" style="border-color:var(--ghost);border-top-width:6px"></span><span>Caractéristique complète (solution)</span></label>
+<label><input type="checkbox" id="cTh"><span class="sw" style="border-color:var(--sol);border-top-width:6px"></span><span>Caractéristique complète (solution)</span></label>
 </div>
 </div>
 
@@ -176,18 +176,18 @@ ol.props{padding-left:22px;margin:0 0 14px}ol.props li{margin-bottom:6px}
 </ol>
 <ul class="props">
 <li>Pour un système linéaire, la caractéristique est une <b>droite passant par l'origine</b>, de pente <b><i>K</i></b>, le gain du système. Ne pas la confondre avec la courbe <i>s</i>(<i>t</i>).</li>
-<li>Une caractéristique qui ne passe pas par l'origine (<b>seuil</b>) ou qui plafonne (<b>saturation</b>, butée) révèle une non-linéarité.</li>
-<li>Une caractéristique droite ne suffit pas : un <b>actionneur saturé</b> donne une réponse en ligne droite (vitesse maximale) avant de reprendre sa forme habituelle, alors que le régime permanent reste proportionnel à l'entrée.</li>
+<li>Une caractéristique qui plafonne (<b>saturation</b>) ou qui ne passe pas par l'origine (<b>seuil</b>) révèle une non-linéarité.</li>
+<li>Avec une <b>hystérésis</b>, la valeur finale dépend du sens de variation de l'entrée : la caractéristique a deux branches, l'une à la montée, l'autre à la descente. Pour la voir, il faut enchaîner les essais sans revenir au repos.</li>
 <li><b>Superposition</b> : si <i>s</i><sub>1</sub> et <i>s</i><sub>2</sub> sont les réponses à <i>e</i><sub>1</sub> et <i>e</i><sub>2</sub>, alors <b><i>s</i><sub>1</sub> + <i>s</i><sub>2</sub> est la réponse à <i>e</i><sub>1</sub> + <i>e</i><sub>2</sub></b>, à chaque instant. Elle permet de déduire la réponse à une entrée complexe des réponses à des entrées types.</li>
 </ul>
 </div>
 <div>
 <h2>À vous de jouer</h2>
 <details><summary>1. Système A : relevez au moins cinq points, dont des valeurs négatives de <i>E</i><sub>0</sub>. Que vaut le gain <i>K</i> ?</summary><p>Les points sont alignés sur une droite passant par l'origine, de pente <i>K</i> = 2 : le rapport <i>s</i>(+∞)/<i>E</i><sub>0</sub> est le même pour tous les essais.</p></details>
-<details><summary>2. Système D : à partir de quelle amplitude la caractéristique n'est-elle plus une droite ?</summary><p>Au-delà de |<i>E</i><sub>0</sub>| = 1,5 : la sortie est arrêtée par la butée à ±3. Le système reste linéaire sur la plage −1,5 ≤ <i>E</i><sub>0</sub> ≤ 1,5.</p></details>
-<details><summary>3. Système C : la caractéristique est-elle une droite ? Le système est-il linéaire ?</summary><p>Pour |<i>E</i><sub>0</sub>| &lt; 0,5, la sortie ne bouge pas : il faut vaincre le frottement sec. Au-delà, les points s'alignent sur une droite de pente 2 qui ne passe pas par l'origine. Le système n'est pas linéaire (le rapport <i>s</i>(+∞)/<i>E</i><sub>0</sub> varie).</p></details>
-<details><summary>4. Système B : relevez la caractéristique, puis cochez « Tracer <i>s</i>(<i>t</i>)/<i>E</i><sub>0</sub> ». Le système est-il linéaire ?</summary><p>La caractéristique est une droite passant par l'origine, mais les réponses ramenées à un échelon unitaire ne se superposent pas : pour |<i>E</i><sub>0</sub>| &gt; 1,25, l'actionneur sature, la sortie monte en ligne droite à sa vitesse maximale, puis reprend sa forme habituelle. Le système n'est linéaire que pour de petites entrées.</p></details>
-<details><summary>5. Superposition, système B : <i>E</i><sub>1</sub> = <i>E</i><sub>2</sub> = 1 et <i>e</i><sub>2</sub> appliqué à <i>t</i> = 0. La superposition est-elle vérifiée ? Et avec <i>e</i><sub>2</sub> appliqué à 3 s ?</summary><p>À <i>t</i> = 0, l'entrée totale vaut 2 : l'actionneur sature et la réponse est plus lente que <i>s</i><sub>1</sub> + <i>s</i><sub>2</sub>. Avec <i>e</i><sub>2</sub> appliqué à 3 s, chaque échelon est assez petit pour ne pas saturer l'actionneur : l'écart devient nul. Les valeurs finales, elles, sont identiques dans les deux cas.</p></details>
+<details><summary>2. Système B : à partir de quelle amplitude la caractéristique n'est-elle plus une droite ?</summary><p>Au-delà de |<i>E</i><sub>0</sub>| = 1,5 : la sortie plafonne à ±3. Le système reste linéaire sur la plage −1,5 ≤ <i>E</i><sub>0</sub> ≤ 1,5 ; c'est sa zone d'utilisation linéaire.</p></details>
+<details><summary>3. Système C : la caractéristique est-elle une droite ? Le système est-il linéaire ?</summary><p>Pour |<i>E</i><sub>0</sub>| &lt; 0,5, la sortie ne bouge pas. Au-delà, les points s'alignent sur une droite de pente 2 qui ne passe pas par l'origine. Le système n'est pas linéaire : le rapport <i>s</i>(+∞)/<i>E</i><sub>0</sub> varie d'un essai à l'autre.</p></details>
+<details><summary>4. Système D : lancez la série automatique (montée de −3 à 3, puis descente). Que vaut <i>s</i>(+∞) pour <i>E</i><sub>0</sub> = 1 à la montée ? À la descente ?</summary><p>1 à la montée et 3 à la descente : pour une même entrée, deux valeurs finales selon le sens de variation. La caractéristique a deux branches parallèles, écartées de 2 : c'est l'hystérésis.</p></details>
+<details><summary>5. Superposition : prenez <i>E</i><sub>2</sub> = −<i>E</i><sub>1</sub>. Quelle est l'entrée totale ? Tracez sa réponse à partir de <i>s</i><sub>1</sub> et <i>s</i><sub>2</sub>.</summary><p>L'entrée totale est un créneau de durée <i>t</i><sub>2</sub>. Sa réponse est <i>s</i><sub>1</sub>(<i>t</i>) − <i>s</i><sub>1</sub>(<i>t</i> − <i>t</i><sub>2</sub>) : la sortie monte comme la réponse à l'échelon, puis redescend vers 0 après <i>t</i><sub>2</sub>. On n'a eu besoin que de la réponse indicielle.</p></details>
 <p></p>
 <footer>Notations du cours « Étude temporelle des systèmes » de S2I (partie 1, systèmes linéaires continus invariants). Essais simulés numériquement. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
 </div>
@@ -260,20 +260,21 @@ $('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'d
 sync()}
 
 const fp=v=>v<0?'('+fr(v,2)+')':fr(v,2);
-const K=2,TAU=1,TM=10,N=2000,DT=TM/N,VMAX=2.5,S0=0.5,SM=3;
+const K=2,TAU=1,TM=10,N=2000,DT=TM/N,US=1.5,S0=0.5,J=0.5;
 const SYS={lin:{n:'Système A',d:'Système linéaire.'},
-act:{n:'Système B',d:'Actionneur limité : la sortie ne peut pas varier plus vite que '+fr(VMAX,1)+' unités par seconde.'},
-seuil:{n:'Système C',d:'Frottement sec : il faut une entrée minimale pour que la sortie bouge.'},
-butee:{n:'Système D',d:'Butée mécanique : la sortie ne peut pas dépasser ±'+fr(SM,1)+'.'}};
-const sysv=()=>document.querySelector('input[name=sys]:checked').value;
+sat:{n:'Système B',d:'Saturation : la sortie ne peut pas dépasser ±'+fr(K*US,1)+' (butée, alimentation limitée…).'},
+seuil:{n:'Système C',d:'Seuil : il faut une entrée minimale ('+fr(S0,1)+') pour que la sortie bouge.'},
+hyst:{n:'Système D',d:'Hystérésis (jeu de '+fr(2*J,1)+') : chaque essai repart de l\'état laissé par le précédent, sans retour au repos.'}};
+const sysv=()=>mode==='S'?'lin':document.querySelector('input[name=sys]:checked').value;
 const dead=e=>Math.abs(e)<S0?0:e-Math.sign(e)*S0;
-function sim(sys,ef){const a=new Float64Array(N+1);let s=0;
+// u : grandeur interne (après la non-linéarité), s : sortie ; st = état initial {u,s}
+function sim(sys,ef,st){const a=new Float64Array(N+1);let s=st?st.s:0,u=st?st.u:0;
 for(let k=0;k<=N;k++){a[k]=s;const e=ef((k+0.5)*DT);
-if(sys==='seuil'){s+=(K*dead(e)-s)/TAU*DT}
-else if(sys==='act'){s+=Math.max(-VMAX,Math.min(VMAX,(K*e-s)/TAU))*DT}
-else{s+=(K*e-s)/TAU*DT;if(sys==='butee')s=Math.max(-SM,Math.min(SM,s))}}
-return a}
-const charac=(sys,e)=>sys==='seuil'?K*dead(e):sys==='butee'?Math.max(-SM,Math.min(SM,K*e)):K*e;
+if(sys==='hyst'){if(e-J>u)u=e-J;else if(e+J<u)u=e+J}
+else u=sys==='seuil'?dead(e):sys==='sat'?Math.max(-US,Math.min(US,e)):e;
+s+=(K*u-s)/TAU*DT}
+a.u=u;return a}
+const charac=(sys,e)=>sys==='seuil'?K*dead(e):sys==='sat'?K*Math.max(-US,Math.min(US,e)):K*e;
 const at=a=>t=>a[Math.min(N,Math.max(0,Math.round(t/DT)))];
 const stp=(E,t0)=>t=>t>t0?E:0;
 const ticks=(lo,hi)=>{const s=step(hi-lo),a=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a};
@@ -281,12 +282,12 @@ const yr=arrs=>{let lo=0,hi=0;for(const a of arrs)for(let i=0;i<a.length;i+=4){i
 const ymax=hi>1e-6?niceMax(1.12*hi):0,ymin=lo<-1e-6?-niceMax(1.12*-lo):0;return {ymax:ymax||1,ymin}};
 function legend(F,items){items.forEach(([t,c],i)=>F.lab(F.L+64,F.T+20+18*i,t,c,{'font-weight':400}))}
 function axis0(F){if(F.Y(0)<F.H-F.B-1)F.el('line',{x1:F.L,x2:F.W-F.R,y1:F.Y(0),y2:F.Y(0),stroke:'var(--mute)','stroke-width':1})}
-let mode='C',essais=[],anim=null,queue=[];
+let mode='C',essais=[],anim=null,queue=[],hst={E:0,u:0,s:0};
 
 // ---------- Caractéristique ----------
 function drawC(){
 const sys=sysv(),E0=+$('E0').value;$('oE0').textContent=fr(E0,1);
-const norm=$('cNorm').checked;
+const norm=false,hy=sys==='hyst';
 {const arrs=essais.map(q=>norm?q.a.map(v=>q.E?v/q.E:0):q.a);if(anim)arrs.push(norm?anim.a.map(v=>anim.E?v/anim.E:0):anim.a);
 let r;
 if(norm){let lo=0,hi=K*1.1;for(const a of arrs)for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])}r={ymax:niceMax(1.1*hi),ymin:lo<-1e-6?-niceMax(-1.1*lo):0}}
@@ -304,10 +305,11 @@ if(norm&&essais.length)legend(F,[['réponses divisées par E0 : elles se superpo
 {const xm=3.5,ym=K*xm;
 const F=frame($('chC'),{xmin:-xm,xmax:xm,ymin:-ym,ymax:ym,xlabel:'e(+∞) = E0',ylabel:'s(+∞)',xticks:[-3,-2,-1,0,1,2,3],yticks:[-6,-4,-2,0,2,4,6]});
 if(F){const {X,Y,el,lab,path,T,H,B}=F;el('line',{x1:X(0),x2:X(0),y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1});axis0(F);
-if($('cTh').checked)el('path',{d:path(e=>charac(sys,e)),fill:'none',stroke:'var(--ghost)','stroke-width':7,'stroke-linecap':'round'});
+if($('cTh').checked){if(hy){for(const d of [-J,J]){const a=Math.max(-xm,-ym/K-d),b=Math.min(xm,ym/K-d);el('line',{x1:X(a),y1:Y(K*(a+d)),x2:X(b),y2:Y(K*(b+d)),stroke:'var(--sol)','stroke-width':7,'stroke-linecap':'round'})}}else el('path',{d:path(e=>charac(sys,e)),fill:'none',stroke:'var(--sol)','stroke-width':7,'stroke-linecap':'round'})}
 const lastQ=essais[essais.length-1];
 if($('cLine').checked&&lastQ&&Math.abs(lastQ.E)>1e-9){const k=lastQ.a[N]/lastQ.E;const e1=Math.min(xm,ym/Math.max(Math.abs(k),1e-9));el('line',{x1:X(-e1),y1:Y(-k*e1),x2:X(e1),y2:Y(k*e1),stroke:'var(--acc)','stroke-width':1.6,'stroke-dasharray':'7 5'});lab(X(e1*0.55)+8,Y(k*e1*0.55)+18,'pente '+fr(k,2),'var(--acc)')}
-for(const q of essais){const v=q.a[N],last=q===lastQ;el('circle',{cx:X(q.E),cy:Y(v),r:last?7:5.5,fill:last?'var(--acc)':'var(--s)',stroke:'var(--panel)','stroke-width':2})}
+for(const q of essais){const v=q.a[N],last=q===lastQ;el('circle',{cx:X(q.E),cy:Y(v),r:last?7:5.5,fill:last?'var(--acc)':hy?(q.dir>0?'var(--g)':'var(--o)'):'var(--s)',stroke:'var(--panel)','stroke-width':2})}
+if(hy&&essais.length)legend(F,[['● essai après une montée de l\'entrée','var(--g)'],['● essai après une descente','var(--o)']]);
 if(lastQ){const v=lastQ.a[N];el('line',{x1:X(lastQ.E),x2:X(lastQ.E),y1:Y(0),y2:Y(v),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'2 4'});el('line',{x1:X(0),x2:X(lastQ.E),y1:Y(v),y2:Y(v),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'2 4'})}
 if(!essais.length)lab(F.L+44,T+24,'Chaque essai ajoute un point (E0, s(+∞)).','var(--mute)',{'font-weight':400})}}
 const q=essais[essais.length-1];
@@ -316,9 +318,10 @@ $('fLast').innerHTML=q?`<i>E</i><sub>0</sub> = ${fr(q.E,2)} ; <i>s</i>(+∞) = $
 $('fRat').innerHTML=q?(Math.abs(q.E)>1e-9?`<i>s</i>(+∞)/<i>E</i><sub>0</sub> = ${fr(q.a[N],2)}/${fp(q.E)} = ${fr(q.a[N]/q.E,2)}`:'E0 = 0 : rapport non défini'):'—';
 $('bRun').disabled=!!anim;$('bSerie').disabled=!!anim;
 }
-function run(E){const sys=sysv();anim={E,a:sim(sys,stp(E,0)),p:0,t0:performance.now()};
-const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1400;
-const tick=now=>{if(!anim)return;anim.p=Math.min(1,(now-anim.t0)/dur);if(anim.p>=1){essais=essais.filter(x=>Math.abs(x.E-E)>1e-9);essais.push({E,a:anim.a});anim=null;drawC();if(queue.length)run(queue.shift());return}drawC();requestAnimationFrame(tick)};
+function run(E){const sys=sysv(),hy=sys==='hyst';const a=hy?sim(sys,()=>E,hst):sim(sys,stp(E,0));const dir=E>hst.E?1:E<hst.E?-1:(essais.length?essais[essais.length-1].dir:1);
+if(hy)hst={E,u:a.u,s:a[N]};anim={E,a,dir,p:0,t0:performance.now()};
+const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:queue.length?800:1400;
+const tick=now=>{if(!anim)return;anim.p=Math.min(1,(now-anim.t0)/dur);if(anim.p>=1){if(!hy)essais=essais.filter(x=>Math.abs(x.E-E)>1e-9);essais.push({E,a:anim.a,dir:anim.dir});anim=null;drawC();if(queue.length)run(queue.shift());return}drawC();requestAnimationFrame(tick)};
 requestAnimationFrame(tick)}
 
 // ---------- Superposition ----------
@@ -350,14 +353,14 @@ F.cote(xa,Y(f0),xa,Y(f1));lab(xa-8,(Y(f0)+Y(f1))/2+5,'écart = '+fr(Math.abs(f0-
 }
 function draw(){const s=sysv();$('sysName').textContent=SYS[s].n;$('sysDesc').textContent=SYS[s].d;mode==='C'?drawC():drawS()}
 function setMode(m){mode=m;$('mC').setAttribute('aria-pressed',m==='C');$('mS').setAttribute('aria-pressed',m==='S');
-$('ctlC').hidden=$('gC').hidden=m!=='C';$('ctlS').hidden=$('gS').hidden=m!=='S';draw()}
+$('ctlC').hidden=$('gC').hidden=$('sysBox').hidden=m!=='C';$('supDesc').hidden=m!=='S';$('ctlS').hidden=$('gS').hidden=m!=='S';draw()}
 for(const id of ['chT','chC','chIn','chOut'])new ResizeObserver(draw).observe($(id));
 for(const id of ['E0','E1','E2','t2'])$(id).addEventListener('input',draw);
-for(const id of ['cNorm','cLine','cTh','cRef','cExp','cCote'])$(id).addEventListener('change',draw);
-for(const r of document.querySelectorAll('input[name=sys]'))r.addEventListener('change',()=>{anim=null;queue=[];essais=[];draw()});
+for(const id of ['cLine','cTh','cRef','cExp','cCote'])$(id).addEventListener('change',draw);
+for(const r of document.querySelectorAll('input[name=sys]'))r.addEventListener('change',()=>{anim=null;queue=[];essais=[];hst={E:0,u:0,s:0};draw()});
 $('bRun').addEventListener('click',()=>{if(!anim)run(+$('E0').value)});
-$('bSerie').addEventListener('click',()=>{if(anim)return;queue=[-3,-2,-1,-0.5,0.5,1,2,3];run(queue.shift())});
-$('bClr').addEventListener('click',()=>{anim=null;queue=[];essais=[];draw()});
+$('bSerie').addEventListener('click',()=>{if(anim)return;queue=sysv()==='hyst'?[-3,-2,-1,0,1,2,3,2,1,0,-1,-2,-3]:[-3,-2,-1,-0.5,0.5,1,2,3];run(queue.shift())});
+$('bClr').addEventListener('click',()=>{anim=null;queue=[];essais=[];hst={E:0,u:0,s:0};draw()});
 $('mC').addEventListener('click',()=>setMode('C'));$('mS').addEventListener('click',()=>setMode('S'));
 theme();setMode('C');
 }
