@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réponse indicielle du 2e ordre</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : réponse d'un système du deuxième ordre H(p) = K/(1+2m.p/ω0+p²/ω0²) à un échelon d'amplitude E0. On règle K, le coefficient d'amortissement m, la pulsation propre ω0 et E0 avec des curseurs et on voit en direct le régime (apériodique, critique, pseudo-périodique), le premier dépassement, la pseudo-période, la bande ±5 % et le temps de réponse à 5 %, la valeur finale et la tangente horizontale à l'origine. Mode sombre, courbes figées, familles de courbes, comme un simulateur ou un traceur de réponse temporelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+#chart{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+#chart text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Réponse indicielle d'un système du 2<sup>e</sup> ordre</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Faites varier le gain statique <i>K</i>, le coefficient d'amortissement <i>m</i>, la pulsation propre <i>ω</i><sub>0</sub> et l'amplitude <i>E</i><sub>0</sub> de l'échelon. Observez le passage d'un régime à l'autre quand <i>m</i> franchit 1.</p>
+<div class="eq">
+<span><i>H</i>(<i>p</i>) = <span class="frac"><span><i>S</i>(<i>p</i>)</span><span><i>E</i>(<i>p</i>)</span></span> = <span class="frac"><span><i>K</i></span><span>1 + <span class="frac"><span>2.<i>m</i></span><span><i>ω</i><sub>0</sub></span></span>.<i>p</i> + <span class="frac"><span><i>p</i><sup>2</sup></span><span><i>ω</i><sub>0</sub><sup>2</sup></span></span></span></span></span>
+<span><i>E</i>(<i>p</i>) = <span class="frac"><span><i>E</i><sub>0</sub></span><span><i>p</i></span></span></span>
+</div>
+
+<div class="main">
+<div class="card">
+<svg id="chart" role="img" aria-label="Tracé de la réponse s(t) et de l'échelon e(t)"></svg>
+<p class="hint">Touchez ou glissez sur le graphe pour lire la valeur de <i>s</i>(<i>t</i>) à un instant <i>t</i><sub>0</sub>.</p>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="sl"><label for="K"><span>Gain statique <i>K</i></span> <output id="oK"></output></label><input id="K" type="range" min="0.2" max="5" step="0.1" value="2"></div>
+<div class="sl"><label for="m"><span>Coefficient d'amortissement <i>m</i></span> <output id="om"></output></label><input id="m" type="range" min="0.05" max="2.5" step="0.01" value="0.3"></div>
+<div class="sl"><label for="w"><span>Pulsation propre <i>ω</i><sub>0</sub></span> <span><output id="ow"></output> <small>rad/s</small></span></label><input id="w" type="range" min="0.5" max="10" step="0.1" value="2"></div>
+<div class="sl"><label for="E0"><span>Amplitude de l'échelon <i>E</i><sub>0</sub></span> <output id="oE0"></output></label><input id="E0" type="range" min="0.5" max="5" step="0.1" value="1.5"></div>
+<div class="btns">
+<button id="bM07"><i>m</i> = 0,7</button>
+<button id="bM1"><i>m</i> = 1</button>
+</div>
+</div>
+
+<div class="card figs" aria-live="polite">
+<div class="fig r"><span>Régime</span><b id="fReg"></b></div>
+<div class="fig"><span>Valeur finale</span><b><i>s</i>(+∞) = <i>K</i>.<i>E</i><sub>0</sub> = <em id="fFin"></em></b></div>
+<div class="fig a"><span>Premier dépassement relatif</span><b id="fD"></b></div>
+<div class="fig a"><span>Pseudo-période</span><b id="fTp"></b></div>
+<div class="fig a"><span>Temps de réponse à 5 % (lu sur la courbe)</span><b><i>t</i><sub>r5%</sub> = <em id="fT5"></em> ; <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> = <em id="fT5w"></em></b></div>
+<div class="fig"><span>Pente de la tangente à l'origine</span><b><i>s</i>′(0) = 0</b></div>
+</div>
+
+<div class="card opts">
+<label><input type="checkbox" id="cE" checked><span class="sw" style="border-color:var(--e);border-top-style:dashed"></span><span>Échelon d'entrée <i>e</i>(<i>t</i>)</span></label>
+<label><input type="checkbox" id="c5" checked><span class="sw" style="border-color:var(--band);border-top-width:10px"></span><span>Bande ±5 % et <i>t</i><sub>r5%</sub></span></label>
+<label><input type="checkbox" id="cD" checked><span class="sw" style="border-color:var(--acc)"></span><span>Premier dépassement <i>D</i><sub>1</sub></span></label>
+<label><input type="checkbox" id="cTp" checked><span class="sw" style="border-color:var(--ink)"></span><span>Pseudo-période <i>T</i><sub>p</sub></span></label>
+<label><input type="checkbox" id="cEnv"><span class="sw" style="border-color:var(--env);border-top-style:dotted"></span><span>Enveloppes exponentielles</span></label>
+<label><input type="checkbox" id="cTan" checked><span class="sw" style="border-color:var(--acc);border-top-width:5px"></span><span>Tangente horizontale à l'origine</span></label>
+<label><input type="checkbox" id="cT0"><span class="sw" style="border-color:var(--s);border-top-style:dashed"></span><span>Lecture de <i>s</i>(<i>t</i><sub>0</sub>)</span></label>
+<label><input type="checkbox" id="cFix" checked><span>Axe du temps fixe (0 à 10 s)</span></label>
+</div>
+
+<div class="card ctl">
+<div class="btns">
+<button id="bPin" class="pri">Figer la courbe</button>
+<button id="bClr">Effacer les courbes figées</button>
+</div>
+<div class="btns">
+<button id="bFM">Famille : m = 0,1 à 2</button>
+<button id="bFW">Famille : ω0 = 1 à 4 rad/s</button>
+<button id="bRst">Valeurs initiales</button>
+</div>
+</div>
+</div>
+</div>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li>La valeur finale vaut <b><i>s</i>(+∞) = <i>K</i>.<i>E</i><sub>0</sub></b> : elle ne dépend ni de <i>m</i> ni de <i>ω</i><sub>0</sub>.</li>
+<li>La <b>tangente à l'origine est horizontale</b> : <i>s</i>′(0) = 0. C'est ce qui distingue un 2<sup>e</sup> ordre d'un 1<sup>er</sup> ordre sur un relevé.</li>
+<li>Le régime ne dépend que de <i>m</i> : <b><i>m</i> &gt; 1 apériodique</b>, <b><i>m</i> = 1 critique</b>, <b><i>m</i> &lt; 1 pseudo-périodique</b> (oscillations amorties autour de <i>K</i>.<i>E</i><sub>0</sub>).</li>
+<li>En régime pseudo-périodique, le premier dépassement relatif <b><i>D</i><sub>1%</sub> = e<sup>−π.<i>m</i>/√(1−<i>m</i>²)</sup></b> ne dépend que de <i>m</i>.</li>
+<li>La pseudo-période vaut <b><i>T</i><sub>p</sub> = 2π/<i>ω</i><sub>p</sub></b> avec <i>ω</i><sub>p</sub> = <i>ω</i><sub>0</sub>.√(1−<i>m</i>²) ; le premier dépassement a lieu à <i>t</i><sub>1</sub> = <i>T</i><sub>p</sub>/2.</li>
+<li>Le produit <b><i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ne dépend que de <i>m</i></b> : à <i>m</i> fixé, doubler <i>ω</i><sub>0</sub> divise le temps de réponse par 2.</li>
+<li>Le temps de réponse est minimal pour <b><i>m</i> ≈ 0,7</b> (<i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 3). Pour <i>m</i> = 1, c'est la réponse la plus rapide <b>sans dépassement</b> (<i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 4,75).</li>
+<li>Pour <i>m</i> petit, <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 3/<i>m</i> ; pour <i>m</i> grand, <i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 6.<i>m</i>. Trop ou trop peu amorti, le système est lent.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Doublez <i>K</i>. Le dépassement relatif change-t-il ?</summary><p>Non. Toute la courbe est multipliée par 2, mais <i>D</i><sub>1%</sub> ne dépend que de <i>m</i> et <i>t</i><sub>r5%</sub> de <i>m</i> et <i>ω</i><sub>0</sub>.</p></details>
+<details><summary>2. Réglez <i>m</i> pour obtenir un premier dépassement de 20 %.</summary><p><i>m</i> ≈ 0,46 : e<sup>−π×0,46/√(1−0,46²)</sup> ≈ 0,196.</p></details>
+<details><summary>3. Avec <i>m</i> = 0,5, doublez <i>ω</i><sub>0</sub>. Que deviennent <i>t</i><sub>r5%</sub>, <i>T</i><sub>p</sub> et <i>D</i><sub>1%</sub> ?</summary><p><i>t</i><sub>r5%</sub> et <i>T</i><sub>p</sub> sont divisés par 2 ; <i>D</i><sub>1%</sub> ne change pas (16 %).</p></details>
+<details><summary>4. Quelle valeur de <i>m</i> donne le temps de réponse le plus court ? Et sans aucun dépassement ?</summary><p><i>m</i> ≈ 0,7 (<i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 3, dépassement d'environ 5 %). Sans dépassement : <i>m</i> = 1 (<i>t</i><sub>r5%</sub>.<i>ω</i><sub>0</sub> ≈ 4,75).</p></details>
+<details><summary>5. Avec <i>E</i><sub>0</sub> = 1, on relève <i>s</i>(+∞) = 3, un premier maximum à 3,49 et une pseudo-période de 3,6 s. Identifiez <i>K</i>, <i>m</i> et <i>ω</i><sub>0</sub>.</summary><p><i>K</i> = 3. <i>D</i><sub>1%</sub> = 0,49/3 ≈ 16 %, donc <i>m</i> ≈ 0,5. <i>ω</i><sub>p</sub> = 2π/3,6 ≈ 1,75 rad/s, donc <i>ω</i><sub>0</sub> = <i>ω</i><sub>p</sub>/√(1−0,5²) ≈ 2 rad/s. Vérifiez avec les curseurs.</p></details>
+<details><summary>6. Sur un relevé sans dépassement, comment savoir si c'est un 1<sup>er</sup> ordre ou un 2<sup>e</sup> ordre apériodique ?</summary><p>On regarde la tangente à l'origine : non nulle pour un 1<sup>er</sup> ordre, horizontale pour un 2<sup>e</sup> ordre (début de courbe « en S »).</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I : <i>e</i>(<i>t</i>) = <i>E</i><sub>0</sub>.<i>h<sub>e</sub></i>(<i>t</i>), conditions de Heaviside, amortissement noté <i>m</i>.</footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('chart');
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const INIT={K:2,m:0.3,w:2,E0:1.5};
+const TFIX=10;
+let ghosts=[];
+let t0=null;
+
+const P=()=>({K:+$('K').value,m:+$('m').value,w:+$('w').value,E0:+$('E0').value});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse normalisée (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+const s=(t,p)=>p.K*p.E0*rn(p.w*t,p.m);
+// t_r5%.ω0 (ne dépend que de m), calculé numériquement
+const trCache=new Map();
+function trw(m){
+const k=m.toFixed(3);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1)U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const info=p=>{const fin=p.K*p.E0,o={fin,tr:trw(p.m)/p.w};
+if(p.m<1&&!crit(p.m)){const r=Math.sqrt(1-p.m*p.m);o.wp=p.w*r;o.Tp=2*Math.PI/o.wp;o.t1=o.Tp/2;o.D=Math.exp(-Math.PI*p.m/r);o.peak=fin*(1+o.D)}else o.peak=fin;
+return o};
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=2?0.5:m<=5?1:m<=12?2:5;
+
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;svg.appendChild(e);return e}
+const lab=(x,y,txt,col,extra={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...extra},txt);
+
+function draw(){
+const p=P(),I=info(p);
+$('oK').textContent=fr(p.K,1);$('om').textContent=fr(p.m,2);$('ow').textContent=fr(p.w,1);$('oE0').textContent=fr(p.E0,1);
+const fin=I.fin,pp=p.m<1&&!crit(p.m);
+$('fFin').textContent=fr(fin);
+$('fReg').innerHTML=pp?'pseudo-périodique (<i>m</i> &lt; 1)':crit(p.m)?'critique (<i>m</i> = 1)':'apériodique (<i>m</i> &gt; 1)';
+$('fD').innerHTML=pp?`<i>D</i><sub>1%</sub> = e<sup>−π.<i>m</i>/√(1−<i>m</i>²)</sup> = <em>${fr(100*I.D,1)} %</em>`:'pas de dépassement (<i>m</i> ≥ 1)';
+$('fTp').innerHTML=pp?`<i>T</i><sub>p</sub> = <span class="frac"><span>2π</span><span><i>ω</i><sub>0</sub>.√(1−<i>m</i>²)</span></span> = <em>${fr(I.Tp)} s</em>`:'pas d\'oscillation (<i>m</i> ≥ 1)';
+$('fT5').textContent=fr(I.tr)+' s';$('fT5w').textContent=fr(I.tr*p.w,2);
+
+const W=svg.clientWidth,H=svg.clientHeight;
+if(!W)return;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+svg.textContent='';
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const all=[p,...ghosts];
+const tmax=$('cFix').checked?TFIX:niceMax(Math.max(1.3*I.tr,pp?1.15*(I.t1+I.Tp):0,0.5));
+const ymax=niceMax(1.12*Math.max(...all.map(g=>Math.max(info(g).peak,$('cE').checked?g.E0:0)))*($('cTp').checked&&pp?1.08:1));
+const L=44,R=14,T=14,B=34;
+const X=t=>L+t/tmax*(W-L-R), Y=v=>H-B-v/ymax*(H-T-B);
+svg._inv=x=>(x-L)/(W-L-R)*tmax;svg._tmax=tmax;
+
+// grille et axes
+const ys=step(ymax), ts=tmax<=4?0.5:tmax<=10?1:tmax<=20?2:tmax<=50?5:10;
+for(let v=0;v<=ymax+1e-9;v+=ys){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,1))}
+for(let t=0;t<=tmax+1e-9;t+=ts){el('text',{x:X(t),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(t,1))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},'t (s)');
+
+// bande ±5 %
+if($('c5').checked){
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)');
+}
+
+// asymptote
+el('line',{x1:L,x2:W-R,y1:Y(fin),y2:Y(fin),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'6 5'});
+lab(W-R-4,Y(fin)+($('c5').checked?Math.max(16,(Y(0.95*fin)-Y(fin))+15):16),'K.E0 = '+fr(fin),'var(--s)',{'text-anchor':'end'});
+
+// échelon d'entrée
+if($('cE').checked){el('path',{d:`M${X(0)},${Y(0)}V${Y(p.E0)}H${W-R}`,fill:'none',stroke:'var(--e)','stroke-width':2,'stroke-dasharray':'7 5'});
+lab(X(tmax*0.62),Y(p.E0)+(p.E0>fin?-7:16),'e(t) = E0 = '+fr(p.E0,1),'var(--e)',{'font-weight':400})}
+
+// courbes
+const path=q=>{let d='';const n=Math.max(300,Math.round(W));for(let i=0;i<=n;i++){const t=i/n*tmax;d+=(i?'L':'M')+X(t).toFixed(1)+','+Y(s(t,q)).toFixed(1)}return d};
+let kg=0;for(const q of ghosts){el('path',{d:path(q),fill:'none',stroke:'var(--ghost)','stroke-width':2});
+const J=info(q);let tl,dy;
+if(q.m<1&&!crit(q.m)&&J.t1<tmax*0.95){tl=J.t1;dy=-8}else{const rr=0.3+0.17*(kg++%4);let u=0;while(rn(u,q.m)<rr&&u<200)u+=0.02;tl=Math.min(u/q.w,tmax*0.85);dy=4}
+el('text',{x:X(tl)+4,y:Y(s(tl,q))+dy,fill:'var(--mute)','font-size':12,class:'h'},`m=${fr(q.m,2)} ω0=${fr(q.w,1)}`)}
+
+// enveloppes
+if($('cEnv').checked&&pp){const r=Math.sqrt(1-p.m*p.m);
+for(const sg of [1,-1]){let d='';const n=200;for(let i=0;i<=n;i++){const t=i/n*tmax;const v=fin*(1+sg*Math.exp(-p.m*p.w*t)/r);d+=(i?'L':'M')+X(t).toFixed(1)+','+Y(Math.max(-ymax*0.02,Math.min(ymax,v))).toFixed(1)}
+el('path',{d,fill:'none',stroke:'var(--env)','stroke-width':1.6,'stroke-dasharray':'2 4'})}
+}
+
+// tangente horizontale à l'origine
+if($('cTan').checked){const xe=X(Math.min(tmax*0.08,1.5/p.w));
+el('line',{x1:X(0),y1:Y(0)-2,x2:xe,y2:Y(0)-2,stroke:'var(--acc)','stroke-width':5,'stroke-linecap':'round'});
+lab(xe+6,Y(0)-6,"s′(0) = 0",'var(--acc)')}
+
+// réponse
+el('path',{d:path(p),fill:'none',stroke:'var(--s)','stroke-width':3.2,'stroke-linejoin':'round'});
+
+// tr5%
+if($('c5').checked&&I.tr<=tmax){const x5=X(I.tr);
+el('line',{x1:x5,x2:x5,y1:Y(s(I.tr,p)),y2:H-B,stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+el('circle',{cx:x5,cy:Y(s(I.tr,p)),r:5,fill:'var(--acc)'});
+lab(x5+6,H-B-8,'tr5% = '+fr(I.tr)+' s','var(--acc)',x5>W*0.75?{'text-anchor':'end',x:x5-6}:{})}
+
+// premier dépassement D1
+if($('cD').checked&&pp&&I.t1<=tmax){const x1=X(I.t1),yp=Y(I.peak),yf=Y(fin);
+el('line',{x1,x2:x1,y1:yp,y2:H-B,stroke:'var(--acc)','stroke-width':1,'stroke-dasharray':'2 3'});
+el('line',{x1:x1-26,x2:x1+26,y1:yp,y2:yp,stroke:'var(--ink)','stroke-width':1.5});
+if(yf-yp>14){const xc=x1+16;el('line',{x1:xc,x2:xc,y1:yp,y2:yf,stroke:'var(--ink)','stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'})}
+el('circle',{cx:x1,cy:yp,r:6,fill:'var(--acc)'});
+lab(x1+24,(yp+yf)/2+5,'D1 = '+fr(I.D*fin)+' ('+fr(100*I.D,1)+' %)','var(--acc)');
+lab(x1,H-4,'t1','var(--acc)',{'text-anchor':'middle','font-weight':700})}
+
+// pseudo-période Tp entre deux maxima
+if($('cTp').checked&&pp&&I.t1+I.Tp<=tmax){const xa=X(I.t1),xb=X(I.t1+I.Tp),yc=Y(I.peak)-18;
+for(const x of [xa,xb])el('line',{x1:x,x2:x,y1:H-B,y2:yc-8,stroke:'var(--ink)','stroke-width':1.5});
+el('line',{x1:xa,x2:xb,y1:yc,y2:yc,stroke:'var(--ink)','stroke-width':1.5,'marker-start':'url(#ar)','marker-end':'url(#ar)'});
+lab((xa+xb)/2,yc-6,'Tp = '+fr(I.Tp)+' s','var(--ink)',{'text-anchor':'middle','font-weight':700,'font-size':15});
+el('circle',{cx:xb,cy:Y(s(I.t1+I.Tp,p)),r:5,fill:'var(--ink)'})}
+
+// lecture en t0
+if($('cT0').checked){
+if(t0==null||t0>tmax)t0=Math.min(tmax*0.4,I.tr*0.5);
+const s0=s(t0,p);
+el('line',{x1:X(t0),x2:X(t0),y1:Y(s0),y2:H-B,stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'8 4'});
+el('line',{x1:L,x2:X(t0),y1:Y(s0),y2:Y(s0),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'8 4'});
+el('circle',{cx:X(t0),cy:Y(s0),r:7,fill:'var(--panel)',stroke:'var(--s)','stroke-width':3});
+const right=X(t0)<W*0.7;
+lab(X(t0)+(right?10:-10),Y(s0)-12,`t0 = ${fr(t0,2)} s ; s = ${fr(s0)}`,'var(--s)',right?{}:{'text-anchor':'end'})}
+}
+
+const ro=new ResizeObserver(draw);ro.observe(svg);
+for(const id of ['K','m','w','E0'])$(id).addEventListener('input',draw);
+for(const id of ['cE','c5','cD','cTp','cEnv','cTan','cT0','cFix'])$(id).addEventListener('change',draw);
+
+const pick=ev=>{const r=svg.getBoundingClientRect();const t=svg._inv(ev.clientX-r.left);t0=Math.max(0,Math.min(svg._tmax,t));$('cT0').checked=true;draw()};
+let drag=false;
+svg.addEventListener('pointerdown',ev=>{drag=true;svg.setPointerCapture(ev.pointerId);pick(ev)});
+svg.addEventListener('pointermove',ev=>{if(drag)pick(ev)});
+svg.addEventListener('pointerup',()=>{drag=false});
+svg.addEventListener('pointercancel',()=>{drag=false});
+
+const setP=q=>{for(const k of ['K','m','w','E0'])if(q[k]!=null)$(k).value=q[k]};
+$('bM07').addEventListener('click',()=>{setP({m:0.7});draw()});
+$('bM1').addEventListener('click',()=>{setP({m:1});draw()});
+$('bPin').addEventListener('click',()=>{const p=P();if(!ghosts.some(g=>g.K===p.K&&g.m===p.m&&g.w===p.w&&g.E0===p.E0))ghosts.push(p);if(ghosts.length>8)ghosts.shift();draw()});
+$('bClr').addEventListener('click',()=>{ghosts=[];draw()});
+$('bFM').addEventListener('click',()=>{$('cFix').checked=true;for(const c of ['cD','cTp','cEnv','cT0'])$(c).checked=false;ghosts=[0.1,0.3,0.5,1,2].map(m=>({K:1,m,w:3,E0:1}));setP({K:1,m:0.7,w:3,E0:1});draw()});
+$('bFW').addEventListener('click',()=>{$('cFix').checked=true;for(const c of ['cD','cTp','cEnv','cT0'])$(c).checked=false;ghosts=[1,2,3].map(w=>({K:1,m:0.4,w,E0:1}));setP({K:1,m:0.4,w:4,E0:1});draw()});
+$('bRst').addEventListener('click',()=>{ghosts=[];t0=null;$('cT0').checked=false;setP(INIT);draw()});
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const syncT=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}syncT()});
+syncT();
+draw();
+}
+</script>
+</body>
+</html>
