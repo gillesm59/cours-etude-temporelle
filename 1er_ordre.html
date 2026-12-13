@@ -33,7 +33,7 @@ header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
 @media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
 .card{background:var(--panel);border-radius:14px;padding:14px}
 #chart{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
-#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+#chart text{font:13px Inter,system-ui,sans-serif}#chart text:not([fill]){fill:var(--ink)}
 #chart .ax text{fill:var(--mute)}
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
 .ctl{display:grid;gap:14px}
@@ -141,7 +141,7 @@ footer{font-size:13px;color:var(--mute)}
 <details><summary>3. Avec <i>E</i><sub>0</sub> = 2, on mesure <i>s</i>(+∞) = 6 et <i>s</i> = 3,8 à <i>t</i> = 1,5 s. Identifiez <i>K</i> et <i>τ</i>.</summary><p><i>K</i> = 6/2 = 3. Et 3,8 ≈ 0,63 × 6, donc <i>τ</i> ≈ 1,5 s. Vérifiez en réglant les curseurs.</p></details>
 <details><summary>4. Quel paramètre modifie la pente à l'origine sans changer la valeur finale ?</summary><p><i>τ</i> : la pente vaut <i>K</i>.<i>E</i><sub>0</sub>/<i>τ</i>, la valeur finale <i>K</i>.<i>E</i><sub>0</sub> n'en dépend pas.</p></details>
 <p></p>
-<footer>Notations du cours « Étude temporelle des systèmes » de S2I : <i>e</i>(<i>t</i>) = <i>E</i><sub>0</sub>.<i>h<sub>e</sub></i>(<i>t</i>), conditions de Heaviside.</footer>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I : <i>e</i>(<i>t</i>) = <i>E</i><sub>0</sub>.<i>h<sub>e</sub></i>(<i>t</i>), conditions de Heaviside. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
 </div>
 </div></section>
 
