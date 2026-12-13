@@ -302,7 +302,7 @@ if(Math.abs(Y(v)-Y(0))>24){F.cote(x,Y(0),x,Y(v));lab(x-8,(Y(0)+Y(v))/2+5,'s(+∞
 if(!essais.length&&!anim)lab(F.L+44,F.T+24,'Réglez E0 puis lancez un essai.','var(--mute)',{'font-weight':400});
 if(norm&&essais.length)legend(F,[['réponses divisées par E0 : elles se superposent si le système est linéaire','var(--mute)']])}}
 {const xm=3.5,ym=K*xm;
-const F=frame($('chC'),{xmin:-xm,xmax:xm,ymin:-ym,ymax:ym,xlabel:'e(+∞) = E0',ylabel:'s(+∞)',xticks:ticks(-xm,xm),yticks:ticks(-ym,ym)});
+const F=frame($('chC'),{xmin:-xm,xmax:xm,ymin:-ym,ymax:ym,xlabel:'e(+∞) = E0',ylabel:'s(+∞)',xticks:[-3,-2,-1,0,1,2,3],yticks:[-6,-4,-2,0,2,4,6]});
 if(F){const {X,Y,el,lab,path,T,H,B}=F;el('line',{x1:X(0),x2:X(0),y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1});axis0(F);
 if($('cTh').checked)el('path',{d:path(e=>charac(sys,e)),fill:'none',stroke:'var(--ghost)','stroke-width':7,'stroke-linecap':'round'});
 const lastQ=essais[essais.length-1];
