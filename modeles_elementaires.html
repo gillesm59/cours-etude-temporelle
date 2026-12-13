@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèles élémentaires comparés</title>
+<meta name="claude:search" content="Page interactive de synthèse de cours de sciences de l'ingénieur : comparaison des réponses temporelles des modèles élémentaires (gain pur, intégrateur, premier ordre, deuxième ordre) à un échelon ou à une rampe. Curseurs K, τ, m, ω0 et amplitude ; valeur finale, tangente à l'origine, dépassement, écart final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Modèles élémentaires comparés</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Même entrée, quatre comportements : superposez les réponses des modèles du cours pour apprendre à les reconnaître sur une courbe.</p>
+<div class="eq">
+<span style="color:var(--m0)">gain : <i>K</i></span>
+<span style="color:var(--m1)">intégrateur : <span class="frac"><span><i>K</i></span><span><i>p</i></span></span></span>
+<span style="color:var(--m2)">1<sup>er</sup> ordre : <span class="frac"><span><i>K</i></span><span>1 + <i>τ</i>.<i>p</i></span></span></span>
+<span style="color:var(--m3)">2<sup>e</sup> ordre : <span class="frac"><span><i>K</i></span><span>1 + <span class="frac"><span>2<i>m</i></span><span><i>ω</i><sub>0</sub></span></span>.<i>p</i> + <span class="frac"><span><i>p</i><sup>2</sup></span><span><i>ω</i><sub>0</sub><sup>2</sup></span></span></span></span></span>
+</div>
+
+<div class="main">
+<div class="card">
+<div class="btns" role="radiogroup" aria-label="Entrée" style="margin-bottom:8px"><button id="bEch" class="pri" aria-pressed="true">Entrée échelon</button><button id="bRam" aria-pressed="false">Entrée rampe</button></div>
+<svg id="chart" class="ch" role="img" aria-label="Réponses des quatre modèles élémentaires à la même entrée"></svg>
+</div>
+
+<div class="ctl">
+<div class="card opts">
+<label><input type="checkbox" id="c0" checked><span class="sw" style="border-color:var(--m0)"></span><span>Gain pur</span></label>
+<label><input type="checkbox" id="c1" checked><span class="sw" style="border-color:var(--m1);border-top-style:dashed"></span><span>Intégrateur</span></label>
+<label><input type="checkbox" id="c2" checked><span class="sw" style="border-color:var(--m2)"></span><span>1<sup>er</sup> ordre</span></label>
+<label><input type="checkbox" id="c3" checked><span class="sw" style="border-color:var(--m3);border-top-style:dotted"></span><span>2<sup>e</sup> ordre</span></label>
+</div>
+<div class="card ctl">
+<div class="sl"><label for="K"><span>Gain <i>K</i> (commun)</span> <output id="oK"></output></label><input id="K" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+<div class="sl" id="sA"><label for="A"><span id="lA">Amplitude de l'échelon <i>E</i><sub>0</sub></span> <output id="oA"></output></label><input id="A" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+<div class="sl" id="sT"><label for="tau"><span>Constante de temps <i>τ</i></span> <span><output id="otau"></output> <small>s</small></span></label><input id="tau" type="range" min="0.2" max="4" step="0.1" value="1"></div>
+<div class="sl" id="sM"><label for="m"><span>Facteur d'amortissement <i>m</i></span> <output id="om"></output></label><input id="m" type="range" min="0.1" max="2" step="0.05" value="0.3"></div>
+<div class="sl" id="sW"><label for="w0"><span>Pulsation propre <i>ω</i><sub>0</sub></span> <span><output id="ow0"></output> <small>rad/s</small></span></label><input id="w0" type="range" min="0.5" max="5" step="0.1" value="2"></div>
+</div>
+<div class="card figs" aria-live="polite" id="vals"></div>
+</div>
+</div>
+</div></header>
+
+<section class="band lower"><div class="wrap">
+<h2>Ce qu'il faut retenir</h2>
+<div style="overflow-x:auto">
+<table style="border-collapse:collapse;width:100%;min-width:560px;font-size:15px">
+<thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:6px">Modèle</th><th style="padding:6px">Réponse à un échelon <i>E</i><sub>0</sub></th><th style="padding:6px">Tangente à l'origine</th><th style="padding:6px">Dépassement</th><th style="padding:6px">Écart final pour une rampe (<i>K</i> = 1)</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px;color:var(--m0);font-weight:600">Gain <i>K</i></td><td style="padding:6px">immédiate, <i>K</i>.<i>E</i><sub>0</sub></td><td style="padding:6px">saut (verticale)</td><td style="padding:6px">non</td><td style="padding:6px">0</td></tr>
+<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px;color:var(--m1);font-weight:600">Intégrateur <i>K</i>/<i>p</i></td><td style="padding:6px">droite <i>K</i>.<i>E</i><sub>0</sub>.<i>t</i> : <b>ne se stabilise pas</b></td><td style="padding:6px">pente <i>K</i>.<i>E</i><sub>0</sub></td><td style="padding:6px">—</td><td style="padding:6px">diverge (parabole)</td></tr>
+<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px;color:var(--m2);font-weight:600">1<sup>er</sup> ordre</td><td style="padding:6px">tend vers <i>K</i>.<i>E</i><sub>0</sub>, <i>t</i><sub>r5%</sub> = 3<i>τ</i></td><td style="padding:6px"><b>pente non nulle</b> <i>K</i>.<i>E</i><sub>0</sub>/<i>τ</i></td><td style="padding:6px">non</td><td style="padding:6px"><i>a</i>.<i>τ</i> (traînage)</td></tr>
+<tr><td style="padding:6px;color:var(--m3);font-weight:600">2<sup>e</sup> ordre</td><td style="padding:6px">tend vers <i>K</i>.<i>E</i><sub>0</sub></td><td style="padding:6px"><b>horizontale</b></td><td style="padding:6px">oui si <i>m</i> &lt; 1</td><td style="padding:6px">2<i>m</i>.<i>a</i>/<i>ω</i><sub>0</sub></td></tr>
+</tbody></table>
+</div>
+<div class="cols" style="margin-top:24px">
+<div>
+<ul class="props">
+<li>Pour reconnaître un modèle sur une réponse à un échelon, on regarde d'abord la <b>valeur finale</b> (existe-t-elle ?), puis la <b>tangente à l'origine</b> (nulle ou non), puis la présence d'un <b>dépassement</b>.</li>
+<li>Le gain <i>K</i> ne fixe que le niveau atteint, jamais la rapidité.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Quel modèle a une sortie qui ne se stabilise pas pour un échelon ?</summary><p>L'intégrateur : sa sortie est une droite de pente <i>K</i>.<i>E</i><sub>0</sub>.</p></details>
+<details><summary>2. Quels modèles ont une tangente horizontale à l'origine ?</summary><p>Seul le 2<sup>e</sup> ordre. Le 1<sup>er</sup> ordre démarre avec une pente <i>K</i>.<i>E</i><sub>0</sub>/<i>τ</i>, l'intégrateur avec une pente <i>K</i>.<i>E</i><sub>0</sub>.</p></details>
+<details><summary>3. Réglez <i>m</i> = 2 et <i>ω</i><sub>0</sub> = 1 rad/s, puis cherchez <i>τ</i> pour que le 1<sup>er</sup> ordre ressemble au 2<sup>e</sup>. Qu'est-ce qui les distingue encore ?</summary><p>Vers <i>τ</i> ≈ 3,7 s les courbes se rapprochent, mais près de l'origine le 2<sup>e</sup> ordre part à l'horizontale : c'est l'approximation du pôle dominant de la partie 2.</p></details>
+<details><summary>4. Passez en rampe avec <i>K</i> = 1. Classez les modèles du plus petit au plus grand écart final.</summary><p>Gain (écart nul), puis 1<sup>er</sup> ordre (<i>a</i>.<i>τ</i>) et 2<sup>e</sup> ordre (2<i>m</i>.<i>a</i>/<i>ω</i><sub>0</sub>) selon les réglages ; l'intégrateur diverge.</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div>
+</div></section>
+
+<style>:root{--m0:light-dark(#6b7a80,#a9bcc4);--m1:light-dark(#178a4c,#5fd69a);--m2:var(--s);--m3:var(--acc)}</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const svg=$('chart');
+let ramp=false;
+const P=()=>({K:+$('K').value,A:+$('A').value,tau:+$('tau').value,m:+$('m').value,w0:+$('w0').value});
+// réponses indicielles (amplitude 1) des modèles 1er et 2e ordre
+const s1=(t,p)=>t<=0?0:p.K*(1-Math.exp(-t/p.tau));
+const s2=(t,p)=>t<=0?0:p.K*rn(p.w0*t,p.m);
+// réponse à une rampe = intégrale de la réponse indicielle (calcul numérique)
+function integ(f,tmax,n=1200){const h=tmax/n,ys=[0];let acc=0,prev=f(0);for(let i=1;i<=n;i++){const v=f(i*h);acc+=(prev+v)/2*h;prev=v;ys.push(acc)}return t=>{if(t<=0)return 0;const x=t/h,i=Math.min(n-1,Math.floor(x));return ys[i]+(ys[i+1]-ys[i])*(x-i)}}
+const COL=['var(--m0)','var(--m1)','var(--m2)','var(--m3)'],DASH=['','9 5','','2 4'],NOM=['gain','intégrateur','1er ordre','2e ordre'];
+function draw(){
+const p=P();
+$('oK').textContent=fr(p.K,1);$('oA').textContent=fr(p.A,1);$('otau').textContent=fr(p.tau,1);$('om').textContent=fr(p.m,2);$('ow0').textContent=fr(p.w0,1);
+$('lA').innerHTML=ramp?'Pente de la rampe <i>a</i>':"Amplitude de l'échelon <i>E</i><sub>0</sub>";
+const on=[0,1,2,3].map(i=>$('c'+i).checked);
+$('sT').style.display=on[2]?'':'none';$('sM').style.display=on[3]?'':'none';$('sW').style.display=on[3]?'':'none';
+const t2=on[3]?trw(p.m)/p.w0:0;
+const tmax=niceMax(Math.min(40,Math.max(5,on[2]?4*p.tau:0,on[3]?1.3*t2:0)));
+const A=p.A;
+let f;
+if(!ramp)f=[t=>t<0?0:p.K*A,t=>t<=0?0:p.K*A*t,t=>A*s1(t,p),t=>A*s2(t,p)];
+else{const i1=integ(t=>s1(t,p),tmax),i2=integ(t=>s2(t,p),tmax);f=[t=>t<=0?0:p.K*A*t,t=>t<=0?0:p.K*A*t*t/2,t=>A*i1(t),t=>A*i2(t)]}
+const e=t=>t<0?0:(ramp?A*t:A);
+// échelle : sortie bornée par le maximum des modèles stables affichés
+let ref=ramp?A*tmax:A;for(const i of [0,2,3])if(on[i])for(let k=0;k<=200;k++)ref=Math.max(ref,f[i](k/200*tmax));
+const ymax=niceMax(1.12*ref);
+const F=frame(svg,{xmax:tmax,ymax,ylabel:ramp?'e(t) = a.t et sorties':'e(t) = E0 et sorties'});if(!F)return;const {X,Y,el,lab,path,H,B,W,R,L}=F;
+el('path',{d:path(e),fill:'none',stroke:'var(--e)','stroke-width':2,'stroke-dasharray':'7 5'});
+
+if(!ramp&&on[0])el('line',{x1:X(0),x2:X(0),y1:Y(0),y2:Y(Math.min(ymax,p.K*A)),stroke:COL[0],'stroke-width':3});
+const labs=[];const place=(y)=>{let yl=y;let moved=true;while(moved){moved=false;for(const u of labs)if(Math.abs(u-yl)<16){yl=u-16;moved=true}}labs.push(yl);return yl};
+lab(W-R-6,place(Y(Math.min(ymax,e(tmax)))-8),'entrée','var(--e)',{'text-anchor':'end','font-weight':400});
+for(let i=0;i<4;i++){if(!on[i])continue;
+el('path',{d:path(f[i]),fill:'none',stroke:COL[i],'stroke-width':3,'stroke-dasharray':DASH[i]});
+// étiquette au bout visible de la courbe
+let tl=tmax*0.97;while(tl>tmax*0.05&&f[i](tl)>ymax*0.9)tl-=tmax*0.005;
+if(tl<tmax*0.9)lab(X(tl)+10,Y(f[i](tl))+4,NOM[i],COL[i]);   // courbe qui sort par le haut : étiquette à droite
+else lab(W-R-6,place(Y(f[i](tl))-8),NOM[i],COL[i],{'text-anchor':'end'})}
+// valeurs clés
+let h='';
+const v=(c,t,b)=>`<div class="fig"><span style="color:${c};font-weight:600">${t}</span><b>${b}</b></div>`;
+if(!ramp){
+if(on[0])h+=v(COL[0],'Gain pur',`<i>s</i>(+∞) = <i>K</i>.<i>E</i><sub>0</sub> = <em>${fr(p.K*A,2)}</em>, atteint immédiatement`);
+if(on[1])h+=v(COL[1],'Intégrateur',`<i>s</i>(+∞) = <em>infini</em> ; pente <i>K</i>.<i>E</i><sub>0</sub> = ${fr(p.K*A,2)}`);
+if(on[2])h+=v(COL[2],'1<sup>er</sup> ordre',`<i>s</i>(+∞) = <em>${fr(p.K*A,2)}</em> ; pente à l'origine <i>K</i>.<i>E</i><sub>0</sub>/<i>τ</i> = ${fr(p.K*A/p.tau,2)} ; <i>t</i><sub>r5%</sub> = 3<i>τ</i> = ${fr(3*p.tau,2)} s`);
+if(on[3])h+=v(COL[3],'2<sup>e</sup> ordre',`<i>s</i>(+∞) = <em>${fr(p.K*A,2)}</em> ; tangente horizontale ; ${p.m<1?'dépassement <i>D</i><sub>1%</sub> = '+fr(100*Dm(p.m),1)+' %':'pas de dépassement'} ; <i>t</i><sub>r5%</sub> = ${fr(t2,2)} s`);
+}else{
+const k1=Math.abs(p.K-1)<1e-9;
+if(on[0])h+=v(COL[0],'Gain pur',k1?'écart final = <em>0</em>':`écart qui croît de ${fr((1-p.K)*A,2)} par seconde`);
+if(on[1])h+=v(COL[1],'Intégrateur','sortie en parabole : écart <em>infini</em>');
+if(on[2])h+=v(COL[2],'1<sup>er</sup> ordre',k1?`écart final = <i>a</i>.<i>τ</i> = <em>${fr(A*p.tau,2)}</em>`:'écart <em>infini</em> (<i>K</i> ≠ 1)');
+if(on[3])h+=v(COL[3],'2<sup>e</sup> ordre',k1?`écart final = 2<i>m</i>.<i>a</i>/<i>ω</i><sub>0</sub> = <em>${fr(2*p.m*A/p.w0,2)}</em>`:'écart <em>infini</em> (<i>K</i> ≠ 1)');
+}
+$('vals').innerHTML=h||'<p class="hint">Cochez au moins un modèle.</p>';
+}
+function setRamp(r){ramp=r;$('bEch').className=r?'':'pri';$('bRam').className=r?'pri':'';$('bEch').setAttribute('aria-pressed',!r);$('bRam').setAttribute('aria-pressed',r);draw()}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+for(const id of ['K','A','tau','m','w0'])$(id).addEventListener('input',draw);
+for(const i of [0,1,2,3])$('c'+i).addEventListener('change',draw);
+$('bEch').addEventListener('click',()=>setRamp(false));$('bRam').addEventListener('click',()=>setRamp(true));
+theme();draw();
+}
+</script>
+</body>
+</html>

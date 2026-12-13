@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réponse d'un 1er ordre à une rampe</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : réponse d'un système du premier ordre K/(1+τ.p) à une entrée en rampe e(t) = a.t. Curseurs K, τ et a ; asymptote, erreur de traînage a.τ quand K = 1, retard τ, écart qui diverge quand K ≠ 1. Courbe de l'écart e(t) − s(t).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Réponse d'un 1<sup>er</sup> ordre à une rampe</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>On applique une entrée en rampe de pente <i>a</i> à un système du 1<sup>er</sup> ordre. La sortie finit-elle par suivre l'entrée ? Avec quel écart ?</p>
+<div class="eq">
+<span><i>H</i>(<i>p</i>) = <span class="frac"><span><i>K</i></span><span>1 + <i>τ</i>.<i>p</i></span></span></span>
+<span><i>e</i>(<i>t</i>) = <i>a</i>.<i>t</i>.<i>h</i><sub>e</sub>(<i>t</i>)</span>
+<span><i>s</i>(<i>t</i>) = <i>K</i>.<i>a</i>.(<i>t</i> − <i>τ</i> + <i>τ</i>.e<sup>−<i>t</i>/<i>τ</i></sup>).<i>h</i><sub>e</sub>(<i>t</i>)</span>
+</div>
+
+<div class="main">
+<div class="card">
+<svg id="chart" class="ch" role="img" aria-label="Entrée en rampe, réponse du premier ordre et asymptote"></svg>
+<h3>Écart <i>e</i>(<i>t</i>) − <i>s</i>(<i>t</i>)</h3>
+<svg id="chE" class="ch sm" role="img" aria-label="Écart entre l'entrée et la sortie au cours du temps"></svg>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="sl"><label for="K"><span>Gain statique <i>K</i></span> <output id="oK"></output></label><input id="K" type="range" min="0.2" max="2" step="0.05" value="1"></div>
+<div class="sl"><label for="tau"><span>Constante de temps <i>τ</i></span> <span><output id="otau"></output> <small>s</small></span></label><input id="tau" type="range" min="0.2" max="5" step="0.1" value="2"></div>
+<div class="sl"><label for="a"><span>Pente de la rampe <i>a</i></span> <span><output id="oa"></output> <small>unité/s</small></span></label><input id="a" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig r"><span>Écart final</span><b id="fEc"></b></div>
+<div class="fig a"><span>Pente de l'asymptote de <i>s</i>(<i>t</i>)</span><b id="fP"></b></div>
+<div class="fig a"><span>Retard de la sortie (si <i>K</i> = 1)</span><b id="fR"></b></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cAs" checked><span class="sw" style="border-color:var(--s);border-top-style:dotted"></span><span>Asymptote <i>K</i>.<i>a</i>.(<i>t</i> − <i>τ</i>)</span></label>
+<label><input type="checkbox" id="cTr" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cotes du traînage <i>a</i>.<i>τ</i> et du retard <i>τ</i></span></label>
+</div>
+<div class="card ctl">
+<div class="btns"><button id="bK1" class="pri">Revenir à K = 1</button><button id="bPin">Figer la courbe</button><button id="bClr">Effacer</button></div>
+</div>
+</div>
+</div>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li>Quand <i>t</i> → +∞, l'exponentielle disparaît : <i>s</i>(<i>t</i>) rejoint la <b>droite asymptote <i>K</i>.<i>a</i>.(<i>t</i> − <i>τ</i>)</b>.</li>
+<li>Si <b><i>K</i> = 1</b>, la sortie suit l'entrée avec un écart constant : l'<b>erreur de traînage</b> vaut <b><i>a</i>.<i>τ</i></b>. La sortie est en <b>retard de <i>τ</i></b> sur l'entrée.</li>
+<li>Le traînage augmente avec la pente <i>a</i> et avec <i>τ</i> : un système lent suit mal une consigne rapide.</li>
+<li>Si <b><i>K</i> ≠ 1</b>, les pentes de l'entrée (<i>a</i>) et de l'asymptote (<i>K</i>.<i>a</i>) diffèrent : l'écart <b>augmente sans limite</b>.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Avec <i>K</i> = 1, doublez <i>τ</i>. Que devient l'écart final ?</summary><p>Il double : l'écart final vaut <i>a</i>.<i>τ</i>, proportionnel à <i>τ</i>.</p></details>
+<details><summary>2. Avec <i>K</i> = 1, réglez <i>a</i> = 2 et <i>τ</i> = 1,5 s. Calculez l'écart final, puis vérifiez.</summary><p><i>a</i>.<i>τ</i> = 2 × 1,5 = 3.</p></details>
+<details><summary>3. Mesurez le décalage horizontal entre l'entrée et l'asymptote quand <i>K</i> = 1. Dépend-il de <i>a</i> ?</summary><p>Non : il vaut toujours <i>τ</i>. Seul l'écart vertical <i>a</i>.<i>τ</i> dépend de <i>a</i>.</p></details>
+<details><summary>4. Prenez <i>K</i> = 0,8 puis <i>K</i> = 1,2. Dans quel cas la sortie finit-elle au-dessus de l'entrée ?</summary><p>Pour <i>K</i> = 1,2 : l'asymptote a une pente 1,2.<i>a</i> plus forte que l'entrée, la sortie finit par la dépasser et l'écart devient de plus en plus négatif.</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const svg=$('chart'),svgE=$('chE');
+const P=()=>({K:+$('K').value,tau:+$('tau').value,a:+$('a').value});
+const sr=(t,p)=>t<=0?0:p.K*p.a*(t-p.tau+p.tau*Math.exp(-t/p.tau));
+let ghosts=[];
+function draw(){
+const p=P();
+$('oK').textContent=fr(p.K,2);$('otau').textContent=fr(p.tau,1);$('oa').textContent=fr(p.a,1);
+const k1=Math.abs(p.K-1)<1e-9;
+$('fEc').innerHTML=k1?`<i>a</i>.<i>τ</i> = ${fr(p.a,1)} × ${fr(p.tau,1)} = <em>${fr(p.a*p.tau,2)}</em>`:`<em>infini</em> (écart qui croît de ${fr((1-p.K)*p.a,2)} par seconde)`;
+$('fP').innerHTML=`<i>K</i>.<i>a</i> = ${fr(p.K,2)} × ${fr(p.a,1)} = <em>${fr(p.K*p.a,2)}</em> (entrée : ${fr(p.a,1)})`;
+$('fR').innerHTML=k1?`<i>τ</i> = <em>${fr(p.tau,1)} s</em>`:'— (pentes différentes)';
+const tmax=niceMax(Math.max(6*p.tau,6));
+const ymax=niceMax(1.08*Math.max(p.a*tmax,sr(tmax,p),...ghosts.map(g=>sr(tmax,g))));
+const F=frame(svg,{xmax:tmax,ymax,ylabel:'e(t), s(t)'});if(!F)return;const {X,Y,el,lab,path,H,B,L,W,R}=F;
+for(const g of ghosts)el('path',{d:path(t=>sr(t,g)),fill:'none',stroke:'var(--ghost)','stroke-width':2});
+el('path',{d:path(t=>p.a*t),fill:'none',stroke:'var(--e)','stroke-width':2,'stroke-dasharray':'7 5'});
+if($('cAs').checked&&p.tau<tmax)el('line',{x1:X(p.tau),y1:Y(0),x2:X(tmax),y2:Y(p.K*p.a*(tmax-p.tau)),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+el('path',{d:path(t=>sr(t,p)),fill:'none',stroke:'var(--s)','stroke-width':3});
+const te=tmax*0.72;
+lab(X(te)-8,Y(p.a*te)-10,'e(t) = a.t','var(--e)',{'text-anchor':'end'});
+lab(X(tmax*0.9),Y(sr(tmax*0.9,p))+22,'s(t)','var(--s)',{'text-anchor':'middle'});
+if($('cTr').checked&&k1){
+const t1=Math.min(tmax*0.6,Math.max(4*p.tau,p.tau+1));
+const y1=p.a*t1,y2=p.a*(t1-p.tau);
+el('line',{x1:X(t1)-6,x2:X(t1)+6,y1:Y(y1),y2:Y(y1),stroke:'var(--ink)','stroke-width':1});
+F.cote(X(t1),Y(y1),X(t1),Y(y2));
+lab(X(t1)-8,(Y(y1)+Y(y2))/2+4,'a.τ = '+fr(p.a*p.tau,2),'var(--acc)',{'text-anchor':'end'});
+// retard τ : entre l'entrée (au niveau y2) et la sortie
+for(const x of [X(t1-p.tau),X(t1)])el('line',{x1:x,x2:x,y1:Y(y2)+4,y2:Y(y2)+16,stroke:'var(--ink)','stroke-width':1});
+F.cote(X(t1-p.tau),Y(y2)+12,X(t1),Y(y2)+12);
+lab(X(t1-p.tau)-8,Y(y2)-8,'τ = '+fr(p.tau,1)+' s','var(--acc)',{'text-anchor':'end'});
+}
+// écart
+const ec=(t,q)=>q.a*t-sr(t,q);
+const vals=[p,...ghosts].map(q=>ec(tmax,q));
+const emax=Math.max(0.5,...vals,...[p,...ghosts].map(q=>q.a*q.tau)),emin=Math.min(0,...vals);
+const yE=niceMax(1.15*emax),yEm=emin<0?-niceMax(-1.15*emin):0;
+const G=frame(svgE,{xmax:tmax,ymax:yE,ymin:yEm,ylabel:'e(t) − s(t)'});if(!G)return;
+for(const g of ghosts)G.el('path',{d:G.path(t=>ec(t,g)),fill:'none',stroke:'var(--ghost)','stroke-width':2});
+if(k1){G.el('line',{x1:G.L,x2:G.W-G.R,y1:G.Y(p.a*p.tau),y2:G.Y(p.a*p.tau),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});G.lab(G.L+8,G.Y(p.a*p.tau)-6,'a.τ','var(--acc)')}
+G.el('path',{d:G.path(t=>ec(t,p)),fill:'none',stroke:'var(--acc)','stroke-width':3});
+}
+const setK=v=>{$('K').value=v;draw()};
+const ro=new ResizeObserver(draw);ro.observe(svg);ro.observe(svgE);
+for(const id of ['K','tau','a'])$(id).addEventListener('input',draw);
+for(const id of ['cAs','cTr'])$(id).addEventListener('change',draw);
+$('bK1').addEventListener('click',()=>setK(1));
+$('bPin').addEventListener('click',()=>{ghosts.push(P());if(ghosts.length>8)ghosts.shift();draw()});
+$('bClr').addEventListener('click',()=>{ghosts=[];draw()});
+theme();draw();
+}
+</script>
+</body>
+</html>
