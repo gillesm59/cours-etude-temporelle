@@ -7,6 +7,7 @@ Site : https://gillesm59.github.io/cours-etude-temporelle/
 | Page | Adresse | QR code |
 | --- | --- | --- |
 | Réponse indicielle du 1er ordre | https://gillesm59.github.io/cours-etude-temporelle/1er_ordre.html | `qr/QR_1er_ordre.png` |
+| Identification d'un 1er ordre | https://gillesm59.github.io/cours-etude-temporelle/1er_ordre_identification.html | `qr/QR_1er_ordre_identification.png` |
 | Réponse indicielle du 2e ordre | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre.html | `qr/QR_2e_ordre.png` |
 | Dépassements et pseudo-période du 2e ordre | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_depassements.html | `qr/QR_2e_ordre_depassements.png` |
 | Abaque du temps de réponse réduit | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_abaque.html | `qr/QR_2e_ordre_abaque.png` |
