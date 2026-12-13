@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échantillonnage et quantification</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : numérisation d'un signal sinusoïdal par un convertisseur analogique-numérique. Échantillonnage avec période Te réglable (repliement, sinusoïde qui devient une droite quand Te = T) et quantification avec nombre de bits réglable (pas q = pleine échelle / 2^n, erreur de quantification).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<style>
+[hidden]{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button[aria-pressed=true]{background:var(--s);color:var(--panel)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;margin-top:14px}
+.chain .blk{border:2px solid var(--ink);border-radius:6px;padding:8px 14px;background:var(--panel)}
+.chain .ar{color:var(--mute)}
+.fig>span.verdict{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700}
+.sysd{font-size:14px;color:var(--mute);margin:0 2px}
+.fig>span.verdict.ok{color:light-dark(#178a4c,#5fd69a)}.fig>span.verdict.ko{color:var(--acc)}
+.pre{display:flex;flex-wrap:wrap;gap:6px}.pre button{min-height:38px;padding:0 10px;font-size:14px}
+</style>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Échantillonnage et quantification</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Un capteur délivre une tension sinusoïdale <i>e</i>(<i>t</i>) de fréquence <i>f</i> = 50 Hz. Un microcontrôleur la numérise : il la <b>prélève</b> toutes les <i>T</i><sub>e</sub> (échantillonnage) et l'<b>arrondit</b> au pas le plus proche (quantification). Que reste-t-il du signal ?</p>
+<div class="chain" aria-label="Chaîne de numérisation">
+<span>Capteur</span><span class="ar">→</span><span><i>e</i>(<i>t</i>)</span><span class="ar">→</span><span class="blk">Échantillonneur <i>T</i><sub>e</sub></span><span class="ar">→</span><span class="blk">Quantificateur <i>n</i> bits</span><span class="ar">→</span><span>valeurs numériques</span>
+</div>
+<div class="eq"><span><i>e</i>(<i>t</i>) = 2,5 + <i>A</i>.sin(2π.<i>f</i>.<i>t</i>)</span><span><i>f</i> = 50 Hz, <i>T</i> = 1/<i>f</i> = 20 ms</span><span>Convertisseur 0 à 5 V</span></div>
+
+<div class="main">
+<div class="card">
+<div id="gE">
+<h3>Signal continu et signal échantillonné</h3>
+<svg id="chE" class="ch" role="img" aria-label="Signal continu, échantillons et signal vu par le microcontrôleur"></svg>
+<p class="hint">Entre deux prélèvements, le microcontrôleur garde la dernière valeur mesurée : le signal qu'il « voit » est en escalier.</p>
+</div>
+<div id="gQ" hidden>
+<h3>Signal continu et signal quantifié</h3>
+<svg id="chQ" class="ch" role="img" aria-label="Signal continu et signal quantifié en escalier"></svg>
+<h3>Erreur de quantification ε(<i>t</i>) = valeur retenue − <i>e</i>(<i>t</i>)</h3>
+<svg id="chErr" class="ch sm" role="img" aria-label="Erreur de quantification"></svg>
+<p class="hint">Ici le signal est échantillonné très finement : on ne regarde que l'effet de la quantification.</p>
+</div>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="seg" role="group" aria-label="Partie"><button id="mE" aria-pressed="true">Échantillonnage</button><button id="mQ" aria-pressed="false">Quantification</button></div>
+</div>
+
+<div id="ctlE" class="ctl">
+<div class="card ctl">
+<div class="sl"><label for="Te"><span>Période d'échantillonnage <i>T</i><sub>e</sub></span> <span><output id="oTe"></output> <small>ms</small></span></label><input id="Te" type="range" min="0.5" max="40" step="0.1" value="1"></div>
+<div class="pre" aria-label="Valeurs remarquables"><button data-te="1">T/20</button><button data-te="5">T/4</button><button data-te="10">T/2</button><button data-te="18">0,9.T</button><button data-te="20">T</button><button data-te="40">2.T</button></div>
+<div class="sl"><label for="t0"><span>Instant du premier prélèvement <i>t</i><sub>0</sub></span> <span><output id="ot0"></output> <small>ms</small></span></label><input id="t0" type="range" min="0" max="20" step="0.5" value="0"></div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig r"><span>Fréquence d'échantillonnage</span><b id="fFe"></b></div>
+<div class="fig"><span>Échantillons par période du signal</span><b id="fNp"></b></div>
+<div class="fig a"><span>Fréquence du signal vu par le microcontrôleur</span><b id="fFa"></b></div>
+<div class="fig"><span>Condition de Shannon : <i>f</i><sub>e</sub> &gt; 2.<i>f</i> = 100 Hz</span><span class="verdict" id="fSh"></span></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cBl" checked><span class="sw" style="border-color:var(--s)"></span><span>Signal vu par le microcontrôleur (escalier)</span></label>
+<label><input type="checkbox" id="cRel" checked><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><span>Échantillons reliés entre eux</span></label>
+<label><input type="checkbox" id="cCont" checked><span class="sw" style="border-color:var(--e)"></span><span>Signal continu <i>e</i>(<i>t</i>)</span></label>
+<label><input type="checkbox" id="cCoteE" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cotes <i>T</i> et <i>T</i><sub>e</sub></span></label>
+</div>
+</div>
+
+<div id="ctlQ" class="ctl" hidden>
+<div class="card ctl">
+<div class="sl"><label for="nb"><span>Nombre de bits <i>n</i></span> <output id="onb"></output></label><input id="nb" type="range" min="2" max="12" step="1" value="3"></div>
+<div class="sl"><label for="Ai"><span>Amplitude du signal <i>A</i></span> <output id="oA"></output></label><input id="Ai" type="range" min="0" max="7" step="1" value="7"></div>
+<div class="pre"><button id="bArd">Microcontrôleur courant : 10 bits</button></div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig"><span>Nombre de niveaux</span><b id="fN"></b></div>
+<div class="fig r"><span>Pas de quantification (pleine échelle PE = 5 V)</span><b id="fq"></b></div>
+<div class="fig a"><span>Erreur maximale</span><b id="fEm"></b></div>
+<div class="fig"><span>Niveaux parcourus par le signal</span><b id="fNu"></b></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cNiv" checked><span class="sw" style="border-color:var(--mute);border-top-style:dotted"></span><span>Niveaux de quantification</span></label>
+<label><input type="checkbox" id="cContQ" checked><span class="sw" style="border-color:var(--e)"></span><span>Signal continu <i>e</i>(<i>t</i>)</span></label>
+<label><input type="checkbox" id="cCoteQ" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cote du pas <i>q</i></span></label>
+</div>
+</div>
+</div>
+</div>
+<p class="nav"><a href="index.html">Toutes les pages</a></p>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li><b>Échantillonnage</b> : la valeur du signal est prélevée toutes les <i>T</i><sub>e</sub> (fréquence d'échantillonnage <i>f</i><sub>e</sub> = 1/<i>T</i><sub>e</sub>) et considérée comme constante jusqu'au prélèvement suivant.</li>
+<li>Si <i>T</i><sub>e</sub> est <b>trop grande</b> (<i>f</i><sub>e</sub> trop faible), les échantillons dessinent un signal qui n'existe pas : une sinusoïde plus lente, voire une <b>droite</b> quand <i>T</i><sub>e</sub> = <i>T</i> (on prélève toujours au même endroit de la période). C'est le <b>repliement</b>.</li>
+<li><b>Condition de Shannon</b> : il faut <b><i>f</i><sub>e</sub> &gt; 2.<i>f</i></b> pour ne pas se tromper de fréquence. En pratique, on prend beaucoup plus d'échantillons (une dizaine par période au moins) et, pour un asservissement, <i>T</i><sub>e</sub> très inférieure au temps de réponse du système.</li>
+<li><b>Quantification</b> sur <i>n</i> bits : la pleine échelle PE est découpée en <b><i>N</i> = 2<sup><i>n</i></sup></b> pas de largeur <b><i>q</i> = PE/2<sup><i>n</i></sup></b>. La valeur retenue est le pas le plus proche : l'erreur ne dépasse pas <b><i>q</i>/2</b>.</li>
+<li>Chaque bit supplémentaire divise le pas par 2. Un signal faible devant la pleine échelle ne parcourt que quelques niveaux : il faut l'amplifier avant la conversion.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. <i>T</i><sub>e</sub> = 1 ms : combien d'échantillons par période ? Le signal vu par le microcontrôleur ressemble-t-il au signal continu ?</summary><p><i>T</i>/<i>T</i><sub>e</sub> = 20/1 = 20 échantillons par période : l'escalier suit fidèlement la sinusoïde, avec un léger retard d'une demi-période d'échantillonnage en moyenne.</p></details>
+<details><summary>2. <i>T</i><sub>e</sub> = <i>T</i> = 20 ms : que voit le microcontrôleur ? Changez <i>t</i><sub>0</sub>.</summary><p>Une constante : tous les échantillons tombent au même endroit de la période, la sinusoïde devient une droite horizontale. Son niveau dépend de <i>t</i><sub>0</sub> (2,5 V pour <i>t</i><sub>0</sub> = 0, 4 V pour <i>t</i><sub>0</sub> = 5 ms), mais ce n'est jamais une sinusoïde. Même chose pour <i>T</i><sub>e</sub> = 2.<i>T</i>.</p></details>
+<details><summary>3. <i>T</i><sub>e</sub> = 18 ms : quelle est la période du signal dessiné par les échantillons ?</summary><p><i>f</i><sub>e</sub> = 1/0,018 ≈ 55,6 Hz. La fréquence apparente vaut |<i>f</i> − <i>f</i><sub>e</sub>| = |50 − 55,6| ≈ 5,6 Hz, soit une période d'environ 180 ms : une fausse sinusoïde neuf fois plus lente que le vrai signal.</p></details>
+<details><summary>4. <i>T</i><sub>e</sub> = <i>T</i>/2 = 10 ms (limite de Shannon) avec <i>t</i><sub>0</sub> = 0, puis <i>t</i><sub>0</sub> = 5 ms. Conclusion ?</summary><p>Avec <i>t</i><sub>0</sub> = 0, tous les échantillons valent 2,5 V : le signal disparaît. Avec <i>t</i><sub>0</sub> = 5 ms, ils alternent entre 4 V et 1 V. Deux échantillons par période ne suffisent pas à connaître le signal : il faut <i>f</i><sub>e</sub> strictement supérieure à 2.<i>f</i>, et en pratique bien plus.</p></details>
+<details><summary>5. Quantification sur 3 bits : combien de niveaux ? Que valent le pas et l'erreur maximale ?</summary><p><i>N</i> = 2<sup>3</sup> = 8 niveaux, <i>q</i> = 5/8 = 0,625 V, erreur maximale <i>q</i>/2 ≈ 0,31 V : l'erreur reste dans la bande ±<i>q</i>/2.</p></details>
+<details><summary>6. Microcontrôleur 10 bits, signal d'amplitude <i>A</i> = 20 mV : combien de niveaux le signal parcourt-il ?</summary><p><i>q</i> = 5/1024 ≈ 4,9 mV. Le signal va de 2,48 V à 2,52 V, soit 2.<i>A</i>/<i>q</i> ≈ 8 pas : la sinusoïde devient un escalier grossier. Il faut amplifier le signal du capteur pour qu'il occupe toute la plage 0 à 5 V.</p></details>
+<details><summary>7. Combien de bits faut-il au minimum pour une erreur inférieure à 1 mV sur une pleine échelle de 5 V ?</summary><p><i>q</i>/2 &lt; 1 mV, donc <i>q</i> &lt; 2 mV, soit 2<sup><i>n</i></sup> &gt; 5/0,002 = 2 500. Il faut <i>n</i> = 12 bits (<i>q</i> ≈ 1,22 mV, erreur maximale ≈ 0,61 mV). Avec 11 bits, l'erreur maximale atteint 1,22 mV.</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I (partie 1, systèmes linéaires continus invariants). Signaux simulés numériquement. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const F0=50,T=20,OFF=2.5,AE=1.5,PE=5,TM=200,TQ=40;
+const AL=[0.01,0.02,0.05,0.1,0.2,0.5,1,1.5];
+const sig=(t,A)=>OFF+A*Math.sin(2*Math.PI*t/T);
+const fV=v=>v>=0.1?fr(v,3)+' V':fr(v*1000,v*1000<10?2:1)+' mV';
+let mode='E';
+function nice(r){const p=10**Math.floor(Math.log10(r/5)),m=r/5/p;return (m<1.5?1:m<3.5?2:5)*p}
+function ticks(lo,hi){const s=nice(hi-lo),a=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a}
+
+// ---------- Échantillonnage ----------
+function drawE(){
+const Te=+$("Te").value,t0=+$("t0").value;
+$('oTe').textContent=fr(Te,1);$('ot0').textContent=fr(t0,1);
+const fe=1000/Te,k=Math.round(F0/fe),fa=Math.abs(F0-k*fe);
+$('fFe').innerHTML=`<i>f</i><sub>e</sub> = 1/<i>T</i><sub>e</sub> = 1/${fr(Te/1000,4)} = ${fr(fe,1)} Hz`;
+$('fNp').innerHTML=`<i>T</i>/<i>T</i><sub>e</sub> = ${fr(T,0)}/${fr(Te,1)} = ${fr(T/Te,2)}`;
+$('fFa').innerHTML=k===0?`<i>f</i> = ${fr(F0,0)} Hz : c'est le bon signal`:(fa<1e-6?`0 Hz : une droite !`:`|<i>f</i> − ${k>1?k+'.':''}<i>f</i><sub>e</sub>| = |50 − ${fr(k*fe,1)}| = ${fr(fa,1)} Hz`)+(k!==0&&fa>1e-6?` (période ${fr(1000/fa,0)} ms)`:'');
+const ok=fe>2*F0+1e-9;$('fSh').textContent=ok?'vérifiée':'non vérifiée';$('fSh').className='verdict '+(ok?'ok':'ko');
+const F=frame($('chE'),{xmax:TM,ymin:0,ymax:5,yticks:[0,1,2,3,4,5],xticks:[0,20,40,60,80,100,120,140,160,180,200],xlabel:'t (ms)',ylabel:'e (V)'});
+if(!F)return;const {X,Y,el,lab,path,W,R,T:TT}=F;
+const tk=[];for(let t=t0;t<=TM+1e-9;t+=Te)tk.push(t);const yk=tk.map(t=>sig(t,AE));
+if($('cCont').checked)el('path',{d:path(t=>sig(t,AE),1600),fill:'none',stroke:'var(--e)','stroke-width':2});
+if($('cBl').checked){let d='';tk.forEach((t,i)=>{const t2=Math.min(TM,i+1<tk.length?tk[i+1]:TM);d+=(i?'L':'M')+X(t).toFixed(1)+','+Y(yk[i]).toFixed(1)+'L'+X(t2).toFixed(1)+','+Y(yk[i]).toFixed(1)});el('path',{d,fill:'none',stroke:'var(--s)','stroke-width':2.6})}
+if($('cRel').checked&&tk.length>1)el('path',{d:tk.map((t,i)=>(i?'L':'M')+X(t).toFixed(1)+','+Y(yk[i]).toFixed(1)).join(''),fill:'none',stroke:'var(--acc)','stroke-width':2.4,'stroke-dasharray':'8 5'});
+const rr=X(Te)-X(0)<8?2:4.5;
+tk.forEach((t,i)=>el('circle',{cx:X(t),cy:Y(yk[i]),r:rr,fill:'var(--acc)',stroke:'var(--panel)','stroke-width':1.5}));
+if($('cCoteE').checked){
+// T entre deux maximums du signal continu
+const ya=Y(4.6),yb=Y(4.25),xa=X(T/4+T),xb=X(T/4+2*T);
+for(const x of [xa,xb])el('line',{x1:x,x2:x,y1:Y(4.0),y2:ya-6,stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3'});
+F.cote(xa,ya,xb,ya);lab((xa+xb)/2,ya-8,'T = 20 ms','var(--ink)',{'text-anchor':'middle'});
+// Te entre deux échantillons
+if(tk.length>1){let i=tk.findIndex(t=>t>=60);if(i<0||i+1>=tk.length)i=0;const x1=X(tk[i]),x2=X(tk[i+1]),yc=Y(0.35);
+if(x2-x1>=14){for(const j of [i,i+1])el('line',{x1:X(tk[j]),x2:X(tk[j]),y1:Y(yk[j]),y2:yc+6,stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3'});
+F.cote(x1,yc,x2,yc);lab(x2+6,yc+5,'Te = '+fr(Te,1)+' ms','var(--ink)')}
+else lab(x2+6,yc+5,'Te = '+fr(Te,1)+' ms','var(--ink)',{'font-weight':400})}}
+}
+
+// ---------- Quantification ----------
+function drawQ(){
+const n=+$('nb').value,A=AL[+$('Ai').value],N=2**n,q=PE/N;
+$('onb').textContent=n;$('oA').textContent=fV(A);
+const qz=e=>Math.max(0,Math.min(N-1,Math.round(e/q)))*q;
+$('fN').innerHTML=`<i>N</i> = 2<sup><i>n</i></sup> = 2<sup>${n}</sup> = ${N.toLocaleString('fr-FR')}`;
+$('fq').innerHTML=`<i>q</i> = PE/2<sup><i>n</i></sup> = 5/${N.toLocaleString('fr-FR')} = ${fV(q)}`;
+$('fEm').innerHTML=`<i>q</i>/2 = ${fV(q/2)}`;
+$('fNu').innerHTML=`2.<i>A</i>/<i>q</i> = 2×${fV(A)}/${fV(q)} ≈ ${fr(2*A/q,1)}`;
+const M=3000,ts=[],e=[],v=[];for(let i=0;i<=M;i++){const t=i/M*TQ;ts.push(t);e.push(sig(t,A));v.push(qz(e[i]))}
+let lo=Math.min(OFF-A,...v),hi=Math.max(OFF+A,...v);const mg=Math.max(0.15*(hi-lo),q*0.3,0.002);lo=Math.max(-0.05,lo-mg);hi=Math.min(5.05,hi+mg);
+const F=frame($('chQ'),{xmax:TQ,ymin:lo,ymax:hi,yticks:ticks(lo,hi),xticks:[0,5,10,15,20,25,30,35,40],xlabel:'t (ms)',ylabel:'e (V)',L:58});
+if(F){const {X,Y,el,lab,path,L,W,R}=F;
+if($('cNiv').checked){const k0=Math.ceil(lo/q),k1=Math.floor(hi/q);
+if(Y(0)-Y(q)>=5)for(let k=k0;k<=k1;k++)el('line',{x1:L,x2:W-R,y1:Y(k*q),y2:Y(k*q),stroke:'var(--mute)','stroke-width':1,'stroke-dasharray':'2 4',opacity:.7});
+else lab(L+10,F.H-F.B-10,'niveaux trop serrés pour être tracés','var(--mute)',{'font-weight':400})}
+if($('cContQ').checked)el('path',{d:path(t=>sig(t,A),1200),fill:'none',stroke:'var(--e)','stroke-width':2});
+let d='';for(let i=0;i<=M;i++){const x=X(ts[i]).toFixed(1);d+=i?'L'+x+','+Y(v[i-1]).toFixed(1)+'L'+x+','+Y(v[i]).toFixed(1):'M'+x+','+Y(v[0]).toFixed(1)}
+el('path',{d,fill:'none',stroke:'var(--s)','stroke-width':2.8});
+if($('cCoteQ').checked&&Y(0)-Y(q)>=16){const kt=Math.min(N-1,Math.floor((OFF+A)/q)),xa=W-R-24;
+const y1=Y(kt*q),y2=Y((kt-1)*q);if(y1>F.T&&y2<F.H-F.B){F.cote(xa,y1,xa,y2);lab(xa-8,(y1+y2)/2+5,'q = '+fV(q),'var(--ink)',{'text-anchor':'end'})}}
+lab(L+70,F.T+14,'— valeur retenue (pas le plus proche)','var(--s)',{'font-weight':400})}
+const qm=q*1000;
+const G=frame($('chErr'),{xmax:TQ,ymin:-0.8*qm,ymax:0.8*qm,yticks:[-qm/2,0,qm/2],xticks:[0,5,10,15,20,25,30,35,40],xlabel:'t (ms)',ylabel:'ε (mV)',L:58});
+if(G){const {X,Y,el,lab,L,W,R}=G;
+el('rect',{x:L,y:Y(qm/2),width:W-L-R,height:Y(-qm/2)-Y(qm/2),fill:'var(--band)'});
+for(const s of [-1,1])el('line',{x1:L,x2:W-R,y1:Y(s*qm/2),y2:Y(s*qm/2),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+el('line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),stroke:'var(--mute)','stroke-width':1});
+let d='';for(let i=0;i<=M;i++)d+=(i?'L':'M')+X(ts[i]).toFixed(1)+','+Y((v[i]-e[i])*1000).toFixed(1);
+el('path',{d,fill:'none',stroke:'var(--s)','stroke-width':1.8});
+lab(W-R-8,Y(qm/2)-6,'±q/2 = ±'+fr(qm/2,qm<20?2:1)+' mV','var(--acc)',{'text-anchor':'end'})}
+}
+
+function draw(){mode==='E'?drawE():drawQ()}
+function setMode(m){mode=m;$('mE').setAttribute('aria-pressed',m==='E');$('mQ').setAttribute('aria-pressed',m==='Q');
+$('ctlE').hidden=$('gE').hidden=m!=='E';$('ctlQ').hidden=$('gQ').hidden=m!=='Q';draw()}
+for(const id of ['chE','chQ','chErr'])new ResizeObserver(draw).observe($(id));
+for(const id of ['Te','t0','nb','Ai'])$(id).addEventListener('input',draw);
+for(const id of ['cBl','cRel','cCont','cCoteE','cNiv','cContQ','cCoteQ'])$(id).addEventListener('change',draw);
+for(const b of document.querySelectorAll('[data-te]'))b.addEventListener('click',()=>{const v=+b.dataset.te;$('Te').value=v;draw()});
+$('bArd').addEventListener('click',()=>{$('nb').value=10;draw()});
+$('mE').addEventListener('click',()=>setMode('E'));$('mQ').addEventListener('click',()=>setMode('Q'));
+theme();setMode('E');
+}
+</script>
+</body>
+</html>
