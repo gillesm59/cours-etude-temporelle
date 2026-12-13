@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linéarité d'un système</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : principe de proportionnalité et principe de superposition d'un système linéaire (SLCI), caractéristique s(+∞) = f(e(+∞)), contre-exemples non linéaires (saturation, seuil, jeu ou hystérésis). L'élève fait varier λ, E0, E1, E2 et voit si la réponse à λ.e(t) vaut λ.s(t) et si la réponse à e1+e2 vaut s1+s2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button[aria-pressed=true]{background:var(--s);color:var(--panel)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;margin-top:14px}
+.chain .blk{border:2px solid var(--ink);border-radius:6px;padding:4px 12px;background:var(--panel);display:inline-flex;align-items:center;min-height:52px}
+.chain .blk.nl{border-style:dashed;color:var(--acc);border-color:var(--acc)}
+.chain .ar{color:var(--mute)}
+:root{--g:light-dark(#178a4c,#5fd69a);--o:light-dark(#b35c00,#ffb357)}
+[hidden]{display:none!important}
+.fig>span.verdict{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:700}
+</style>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Linéarité d'un système</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Un système linéaire vérifie le <b>principe de proportionnalité</b> et le <b>principe de superposition</b>. Testez-les sur un 1<sup>er</sup> ordre, puis ajoutez une non-linéarité (saturation, seuil, jeu) et regardez ce qui ne marche plus.</p>
+<div class="chain" aria-label="Système étudié">
+<span><i>e</i>(<i>t</i>)</span><span class="ar">→</span>
+<span class="blk nl" id="nlBlk">non-linéarité</span><span class="ar">→</span>
+<span class="blk"><span class="frac"><span><i>K</i></span><span>1 + <i>τ</i>.<i>p</i></span></span></span><span class="ar">→</span>
+<span><i>s</i>(<i>t</i>)</span>
+<span style="font-size:16px;color:var(--mute);margin-left:12px">avec <i>K</i> = 2 et <i>τ</i> = 1 s</span>
+</div>
+
+<div class="main">
+<div class="card">
+<h3>Entrées</h3>
+<svg id="chIn" class="ch sm" role="img" aria-label="Entrées appliquées au système"></svg>
+<h3>Sorties</h3>
+<svg id="chOut" class="ch" role="img" aria-label="Réponses du système et réponse attendue si le système était linéaire"></svg>
+</div>
+
+<div class="ctl">
+<div class="card ctl">
+<div class="seg" role="group" aria-label="Principe testé"><button id="mP" aria-pressed="true">Proportionnalité</button><button id="mS" aria-pressed="false">Superposition</button></div>
+<div id="ctlP" class="ctl">
+<div class="sl"><label for="E0"><span>Amplitude de l'échelon <i>E</i><sub>0</sub></span> <output id="oE0"></output></label><input id="E0" type="range" min="0.2" max="2" step="0.1" value="1"></div>
+<div class="sl"><label for="lam"><span>Facteur <i>λ</i> : entrée <i>λ</i>.<i>e</i>(<i>t</i>)</span> <output id="olam"></output></label><input id="lam" type="range" min="-1" max="3" step="0.1" value="2"></div>
+</div>
+<div id="ctlS" class="ctl" hidden>
+<div class="sl"><label for="E1"><span>Échelon <i>e</i><sub>1</sub> : amplitude <i>E</i><sub>1</sub></span> <output id="oE1"></output></label><input id="E1" type="range" min="-2" max="2" step="0.1" value="1"></div>
+<div class="sl"><label for="E2"><span>Échelon <i>e</i><sub>2</sub> : amplitude <i>E</i><sub>2</sub></span> <output id="oE2"></output></label><input id="E2" type="range" min="-2" max="2" step="0.1" value="1"></div>
+<div class="sl"><label for="t2"><span>Instant d'application de <i>e</i><sub>2</sub></span> <span><output id="ot2"></output> <small>s</small></span></label><input id="t2" type="range" min="0" max="6" step="0.1" value="3"></div>
+</div>
+</div>
+<div class="card figs" aria-live="polite">
+<div class="fig a"><span id="fAl"></span><b id="fA"></b></div>
+<div class="fig r"><span id="fBl"></span><b id="fB"></b></div>
+<div class="fig"><span>Écart maximal entre les deux courbes</span><b id="fC"></b><span class="verdict" id="fV"></span></div>
+</div>
+<div class="card ctl">
+<h3>Système</h3>
+<div class="opts" role="radiogroup" aria-label="Système">
+<label><input type="radio" name="sys" value="lin" checked><span>Linéaire (1<sup>er</sup> ordre seul)</span></label>
+<label><input type="radio" name="sys" value="sat"><span>Saturation</span></label>
+<label><input type="radio" name="sys" value="seuil"><span>Seuil</span></label>
+<label><input type="radio" name="sys" value="jeu"><span>Jeu (hystérésis)</span></label>
+</div>
+<div class="sl" id="nlSl" hidden><label for="nlp"><span id="nlLab"></span> <output id="onlp"></output></label><input id="nlp" type="range" min="0.1" max="2" step="0.1" value="1"></div>
+</div>
+<div class="card opts">
+<label><input type="checkbox" id="cRef" checked><span class="sw" id="swRef" style="border-color:var(--g)"></span><span id="lRef"></span></label>
+<label><input type="checkbox" id="cExp" checked><span class="sw" style="border-color:var(--acc);border-top-style:dashed"></span><span id="lExp"></span></label>
+<label><input type="checkbox" id="cCote" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cote de l'écart en régime établi</span></label>
+</div>
+<div class="card">
+<h3>Caractéristique <i>s</i>(+∞) = <i>f</i>(<i>e</i>(+∞))</h3>
+<svg id="chC" class="ch sm" role="img" aria-label="Caractéristique du système et points de fonctionnement"></svg>
+<p class="hint">Points : valeurs finales des réponses tracées. Tirets : droite de pente <i>K</i> d'un système linéaire.</p>
+</div>
+</div>
+</div>
+<p class="nav"><a href="index.html">Toutes les pages</a></p>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Ce qu'il faut retenir</h2>
+<ul class="props">
+<li><b>Proportionnalité</b> : si <i>s</i>(<i>t</i>) est la réponse à <i>e</i>(<i>t</i>), alors <b><i>λ</i>.<i>s</i>(<i>t</i>) est la réponse à <i>λ</i>.<i>e</i>(<i>t</i>)</b>, pour tout réel <i>λ</i> (même négatif).</li>
+<li><b>Superposition</b> : si <i>s</i><sub>1</sub> et <i>s</i><sub>2</sub> sont les réponses à <i>e</i><sub>1</sub> et <i>e</i><sub>2</sub>, alors <b><i>s</i><sub>1</sub> + <i>s</i><sub>2</sub> est la réponse à <i>e</i><sub>1</sub> + <i>e</i><sub>2</sub></b>.</li>
+<li>Un système est <b>linéaire</b> si son équation différentielle est linéaire ; il vérifie alors ces deux principes. On peut donc déduire la réponse à une entrée complexe des réponses à des entrées types (échelon, rampe…).</li>
+<li>La <b>caractéristique</b> <i>s</i>(+∞) = <i>f</i>(<i>e</i>(+∞)) d'un système linéaire est une <b>droite passant par l'origine</b>, de pente <i>K</i>. Ne pas la confondre avec la courbe <i>s</i>(<i>t</i>), qui n'est pas une droite.</li>
+<li>Non-linéarités courantes : <b>saturation</b> (butée, tension d'alimentation limitée), <b>seuil</b> (frottement sec), <b>jeu ou hystérésis</b> (jeux mécaniques). Dans une zone réduite, on peut souvent <b>linéariser</b> le système autour d'un point de fonctionnement.</li>
+</ul>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>1. Système linéaire : prenez <i>λ</i> = 2, puis <i>λ</i> = −1. Les courbes rose et bleue se superposent-elles ?</summary><p>Oui, pour tout <i>λ</i> : doubler l'entrée double la sortie à chaque instant, pas seulement en régime établi. Avec <i>λ</i> = −1, la réponse est symétrique par rapport à l'axe des temps.</p></details>
+<details><summary>2. Saturation de niveau 1,5 avec <i>E</i><sub>0</sub> = 1 : jusqu'à quelle valeur de <i>λ</i> la proportionnalité reste-t-elle vérifiée ?</summary><p>Jusqu'à <i>λ</i> = 1,5 : tant que <i>λ</i>.<i>E</i><sub>0</sub> ≤ 1,5, le système travaille dans sa zone linéaire. Au-delà, <i>s</i>(+∞) reste bloquée à <i>K</i> × 1,5 = 3, alors que <i>λ</i>.<i>s</i>(+∞) continue de croître.</p></details>
+<details><summary>3. Seuil de 0,5 avec <i>E</i><sub>0</sub> = 1 et <i>λ</i> = 2 : calculez <i>s</i>(+∞) et <i>λ</i>.<i>s</i>(+∞).</summary><p>Réponse à <i>E</i><sub>0</sub> : <i>K</i>.(1 − 0,5) = 1, donc <i>λ</i>.<i>s</i>(+∞) = 2. Réponse à 2.<i>E</i><sub>0</sub> : <i>K</i>.(2 − 0,5) = 3. La caractéristique est faite de droites, mais elles ne passent pas par l'origine : le système n'est pas linéaire.</p></details>
+<details><summary>4. Superposition avec une saturation de niveau 1,5 : <i>E</i><sub>1</sub> = <i>E</i><sub>2</sub> = 1. Que vaut <i>s</i>(+∞) ? Et <i>s</i><sub>1</sub>(+∞) + <i>s</i><sub>2</sub>(+∞) ?</summary><p><i>s</i><sub>1</sub>(+∞) + <i>s</i><sub>2</sub>(+∞) = 2 + 2 = 4, mais la réponse réelle plafonne à 2 × 1,5 = 3. Chaque entrée seule est dans la zone linéaire, leur somme ne l'est plus.</p></details>
+<details><summary>5. Jeu de 0,5 : <i>E</i><sub>1</sub> = 2, puis <i>E</i><sub>2</sub> = −1 à <i>t</i> = 3 s. Pourquoi la sortie ne redescend-elle pas ?</summary><p>L'entrée recule de 1, ce qui est juste la largeur du jeu (2 × 0,5) : l'organe en aval n'est pas entraîné et la sortie reste à 3. La réponse dépend du passé de l'entrée, pas seulement de sa valeur : c'est l'hystérésis. Diminuez <i>E</i><sub>2</sub> jusqu'à −2 pour voir la sortie repartir.</p></details>
+<p></p>
+<footer>Notations du cours « Étude temporelle des systèmes » de S2I (partie 1, systèmes linéaires continus invariants). Réponses calculées numériquement : non-linéarité statique (ou jeu) suivie d'un 1<sup>er</sup> ordre <i>K</i> = 2, <i>τ</i> = 1 s. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const fp=v=>v<0?'('+fr(v,2)+')':fr(v,2);
+const K=2,TAU=1,TM=10,N=2000,DT=TM/N,A=1-Math.exp(-DT/TAU);
+let mode='P';
+const sysv=()=>document.querySelector('input[name=sys]:checked').value;
+const NLP={sat:{lab:'Niveau de saturation',v:1.5},seuil:{lab:'Seuil',v:0.5},jeu:{lab:'Demi-largeur du jeu',v:0.5}};
+// non-linéarité (avec mémoire pour le jeu)
+function nlFun(sys,p){
+if(sys==='sat')return e=>Math.max(-p,Math.min(p,e));
+if(sys==='seuil')return e=>Math.abs(e)<p?0:e-Math.sign(e)*p;
+if(sys==='jeu'){let u=0;return e=>{if(e-p>u)u=e-p;else if(e+p<u)u=e+p;return u}}
+return e=>e}
+// réponse temporelle : u = NL(e) puis 1er ordre (discrétisation exacte, u bloqué sur un pas)
+function sim(ef){const sys=sysv(),p=+$('nlp').value,g=nlFun(sys,p),a=new Float64Array(N+1);let s=0;
+for(let k=0;k<=N;k++){a[k]=s;s+=(K*g(ef((k+0.5)*DT))-s)*A}return a}
+const at=a=>t=>a[Math.min(N,Math.max(0,Math.round(t/DT)))];
+const stp=(E,t0)=>t=>t>t0?E:0;
+// caractéristique statique (jeu : deux branches)
+function charac(sys,p,e){if(sys==='jeu')return null;return K*nlFun(sys,p)(e)}
+const yr=(arrs)=>{let lo=0,hi=0;for(const a of arrs)for(let i=0;i<a.length;i+=4){if(a[i]<lo)lo=a[i];if(a[i]>hi)hi=a[i]}
+const ymax=hi>1e-6?niceMax(1.12*hi):(lo<-1e-6?0:1),ymin=lo<-1e-6?-niceMax(1.12*-lo):0;return {ymax:Math.max(ymax,lo<-1e-6?0.5:1),ymin}};
+const ticks=(lo,hi)=>{const s=step(hi-lo),a=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)a.push(+v.toFixed(6));return a};
+function legend(F,items){items.forEach(([t,c],i)=>F.lab(F.L+44,F.T+20+18*i,t,c,{'font-weight':400}))}
+function inv0(F){if(F.Y(0)<F.H-F.B-1)F.el('line',{x1:F.L,x2:F.W-F.R,y1:F.Y(0),y2:F.Y(0),stroke:'var(--mute)','stroke-width':1})}
+
+function draw(){
+const sys=sysv(),p=+$('nlp').value;
+$('nlSl').hidden=sys==='lin';if(sys!=='lin'){$('nlLab').textContent=NLP[sys].lab;$('onlp').textContent=fr(p,1)}
+$('nlBlk').textContent=sys==='lin'?'aucune (gain 1)':{sat:'saturation ±',seuil:'seuil ±',jeu:'jeu ±'}[sys]+fr(p,1);
+$('nlBlk').style.opacity=sys==='lin'?0.45:1;
+let ins,outs,exp,real,refLeg,ptsC,fins;
+if(mode==='P'){
+const E0=+$('E0').value,l=+$('lam').value;$('oE0').textContent=fr(E0,1);$('olam').textContent=fr(l,1);
+const e=stp(E0,0),el=stp(l*E0,0);
+const s=sim(e),sl=sim(el);exp=s.map(v=>l*v);real=sl;
+const s8=s[N],sl8=sl[N];
+$('fAl').innerHTML='Attendu si linéaire : <i>λ</i>.<i>s</i>(+∞)';
+$('fA').innerHTML=`<i>λ</i>.<i>s</i>(+∞) = ${fp(l)} × ${fp(s8)} = ${fr(l*s8,2)}`;
+$('fBl').innerHTML='Obtenu : réponse à <i>λ</i>.<i>e</i>(<i>t</i>) = '+fr(l*E0,2);
+$('fB').innerHTML=sys==='lin'?`<i>s</i>(+∞) = <i>K</i>.<i>λ</i>.<i>E</i><sub>0</sub> = ${fr(K*l*E0,2)}`:`<i>s</i>(+∞) = ${fr(sl8,2)}`;
+ins=[[e,'e(t) = E0.he(t)','var(--g)',$('cRef').checked],[el,'λ.e(t)','var(--s)',true]];
+outs=[[s,'s(t) : réponse à e(t)','var(--g)',$('cRef').checked]];
+refLeg=['— s(t) : réponse à e(t)','— réponse à λ.e(t)','- - λ.s(t) : attendu si linéaire'];
+ptsC=[[E0,s8,'var(--g)'],[l*E0,sl8,'var(--s)']];fins=[l*s8,sl8];
+}else{
+const E1=+$('E1').value,E2=+$('E2').value,t2=+$('t2').value;$('oE1').textContent=fr(E1,1);$('oE2').textContent=fr(E2,1);$('ot2').textContent=fr(t2,1);
+const e1=stp(E1,0),e2=stp(E2,t2),es=t=>e1(t)+e2(t);
+const s1=sim(e1),s2=sim(e2),ss=sim(es);exp=s1.map((v,i)=>v+s2[i]);real=ss;
+$('fAl').innerHTML='Attendu si linéaire : <i>s</i><sub>1</sub>(+∞) + <i>s</i><sub>2</sub>(+∞)';
+$('fA').innerHTML=`<i>s</i><sub>1</sub>(+∞) + <i>s</i><sub>2</sub>(+∞) = ${fr(s1[N],2)} + ${fp(s2[N])} = ${fr(s1[N]+s2[N],2)}`;
+$('fBl').innerHTML='Obtenu : réponse à <i>e</i><sub>1</sub> + <i>e</i><sub>2</sub> = '+fr(E1+E2,2);
+$('fB').innerHTML=sys==='lin'?`<i>s</i>(+∞) = <i>K</i>.(<i>E</i><sub>1</sub> + <i>E</i><sub>2</sub>) = ${fr(K*(E1+E2),2)}`:`<i>s</i>(+∞) = ${fr(ss[N],2)}`;
+ins=[[e1,'e1(t)','var(--g)',$('cRef').checked],[e2,'e2(t)','var(--o)',$('cRef').checked],[es,'e1(t) + e2(t)','var(--s)',true]];
+outs=[[s1,'s1','var(--g)',$('cRef').checked],[s2,'s2','var(--o)',$('cRef').checked]];
+refLeg=null;
+ptsC=[[E1,s1[N],'var(--g)'],[E2,s2[N],'var(--o)'],[E1+E2,ss[N],'var(--s)']];fins=[s1[N]+s2[N],ss[N]];
+}
+let err=0;for(let i=0;i<=N;i++)err=Math.max(err,Math.abs(exp[i]-real[i]));
+const ok=err<1e-6;
+$('fC').textContent=fr(ok?0:err,2);$('fV').textContent=ok?(mode==='P'?'proportionnalité vérifiée':'superposition vérifiée'):(mode==='P'?'proportionnalité non vérifiée':'superposition non vérifiée');$('fV').className='verdict '+(ok?'ok':'ko');
+
+// entrées
+{const ia=[];for(const [f,, , sh] of ins)if(sh){const a=new Float64Array(N+1);for(let i=0;i<=N;i++)a[i]=f(i*DT);ia.push(a)}
+const r=yr(ia);const F=frame($('chIn'),{xmax:TM,ymax:r.ymax,ymin:r.ymin,yticks:ticks(r.ymin,r.ymax),ylabel:'e(t)'});
+if(F){inv0(F);const lg=[];ins.forEach(([f,t,c,sh],i)=>{if(!sh)return;F.el('path',{d:F.path(f,N),fill:'none',stroke:c,'stroke-width':i===ins.length-1?3:2,'stroke-dasharray':i===ins.length-1?'':'7 5'});lg.push(['— '+t,c])});legend(F,lg)}}
+// sorties
+{const show=[real];if($('cExp').checked)show.push(exp);for(const o of outs)if(o[3])show.push(o[0]);
+const r=yr(show);const F=frame($('chOut'),{xmax:TM,ymax:r.ymax,ymin:r.ymin,yticks:ticks(r.ymin,r.ymax),ylabel:'s(t)'});
+if(F){const {X,Y,el,lab,path,W,R}=F;inv0(F);const lg=[];
+for(const [a,t,c,sh] of outs)if(sh){el('path',{d:path(at(a),N),fill:'none',stroke:c,'stroke-width':2});}
+el('path',{d:path(at(real),N),fill:'none',stroke:'var(--s)','stroke-width':3.5});
+if($('cExp').checked)el('path',{d:path(at(exp),N),fill:'none',stroke:'var(--acc)','stroke-width':2.6,'stroke-dasharray':'9 6'});
+if(mode==='P'){if($('cRef').checked)lg.push([refLeg[0],'var(--g)']);lg.push([refLeg[1],'var(--s)']);if($('cExp').checked)lg.push([refLeg[2],'var(--acc)'])}
+else{if($('cRef').checked){lg.push(['— s1(t) : réponse à e1(t) seule','var(--g)']);lg.push(['— s2(t) : réponse à e2(t) seule','var(--o)'])}lg.push(['— réponse à e1(t) + e2(t)','var(--s)']);if($('cExp').checked)lg.push(['- - s1(t) + s2(t) : attendu si linéaire','var(--acc)'])}
+legend(F,lg);
+if($('cCote').checked&&!ok&&Math.abs(fins[0]-fins[1])>0.02){const xa=X(TM*0.9),xb=X(TM*0.78);
+for(const v of fins)el('line',{x1:xb-14,x2:xa+10,y1:Y(v),y2:Y(v),stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 3'});
+F.cote(xa,Y(fins[0]),xa,Y(fins[1]));lab(xa-8,(Y(fins[0])+Y(fins[1]))/2+5,'écart = '+fr(Math.abs(fins[0]-fins[1]),2),'var(--ink)',{'text-anchor':'end'})}}}
+// caractéristique
+{const xm=niceMax(1.15*Math.max(2,...ptsC.map(q=>Math.abs(q[0])))),ym=K*xm;
+const F=frame($('chC'),{xmin:-xm,xmax:xm,ymin:-ym,ymax:ym,xlabel:'e(+∞)',ylabel:'s(+∞)',xticks:[-xm,-xm/2,0,xm/2,xm],yticks:[-ym,-ym/2,0,ym/2,ym]});
+if(F){const {X,Y,el,lab,path,T,H,B}=F;el('line',{x1:X(0),x2:X(0),y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1});inv0(F);
+el('path',{d:path(e=>K*e),fill:'none',stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'6 5'});
+if(sys==='jeu'){for(const d of [-p,p]){const a=Math.max(-xm,-xm-d),b=Math.min(xm,xm-d);el('line',{x1:X(a),y1:Y(K*(a+d)),x2:X(b),y2:Y(K*(b+d)),stroke:'var(--s)','stroke-width':2.2})}lab(X(-xm*0.95),Y(ym*0.8),'deux branches :','var(--s)',{'font-weight':400});lab(X(-xm*0.95),Y(ym*0.8)+16,'montée / descente','var(--s)',{'font-weight':400})}
+else el('path',{d:path(e=>charac(sys,p,e)),fill:'none',stroke:'var(--s)','stroke-width':2.6});
+for(const [x,y,c] of ptsC)el('circle',{cx:X(x),cy:Y(Math.max(-ym,Math.min(ym,y))),r:6,fill:c,stroke:'var(--panel)','stroke-width':2})}}
+}
+function setMode(m){mode=m;$('mP').setAttribute('aria-pressed',m==='P');$('mS').setAttribute('aria-pressed',m==='S');$('ctlP').hidden=m!=='P';$('ctlS').hidden=m!=='S';
+$('lRef').innerHTML=m==='P'?'Réponse <i>s</i>(<i>t</i>) à <i>e</i>(<i>t</i>)':'Réponses <i>s</i><sub>1</sub>(<i>t</i>) et <i>s</i><sub>2</sub>(<i>t</i>) à chaque entrée seule';
+$('lExp').innerHTML=m==='P'?'<i>λ</i>.<i>s</i>(<i>t</i>) : attendu si linéaire':'<i>s</i><sub>1</sub>(<i>t</i>) + <i>s</i><sub>2</sub>(<i>t</i>) : attendu si linéaire';draw()}
+for(const id of ['chIn','chOut','chC'])new ResizeObserver(draw).observe($(id));
+for(const id of ['E0','lam','E1','E2','t2','nlp'])$(id).addEventListener('input',draw);
+for(const id of ['cRef','cExp','cCote'])$(id).addEventListener('change',draw);
+for(const r of document.querySelectorAll('input[name=sys]'))r.addEventListener('change',()=>{const s=sysv();if(s!=='lin')$('nlp').value=NLP[s].v;draw()});
+$('mP').addEventListener('click',()=>setMode('P'));$('mS').addEventListener('click',()=>setMode('S'));
+theme();setMode('P');
+}
+</script>
+</body>
+</html>
