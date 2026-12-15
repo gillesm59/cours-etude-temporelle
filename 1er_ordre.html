@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Réponse indicielle du 1er ordre</title>
-<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : réponse d'un système du premier ordre H(p) = K/(1+τp) à un échelon d'amplitude E0. On règle K, τ et E0 avec des curseurs et on voit en direct la courbe s(t), la tangente à l'origine, le point à 63 %, le temps de réponse à 5 %, la valeur finale et la tangente en t0 cotée τ. Un bouton passe en mode sombre. On peut figer des courbes pour comparer, comme un simulateur ou un traceur de réponse temporelle.">
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : réponse d'un système du premier ordre H(p) = K/(1+τp) à un échelon d'amplitude E0. On règle K, τ et E0 avec des curseurs et on voit en direct la courbe s(t), la tangente à l'origine, le point à 63 %, le temps de réponse à 5 %, la valeur finale et la tangente en t0 cotée τ. Les axes peuvent être fixés (temps 0 à 20 s, ordonnées 0 à 10). Un bouton passe en mode sombre. On peut figer des courbes pour comparer, comme un simulateur ou un traceur de réponse temporelle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,7 @@ h1{font-size:clamp(30px,5vw,48px)}
 h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
 .band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
 .top button{flex:none}
 header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
@@ -103,8 +104,8 @@ footer{font-size:13px;color:var(--mute)}
 <label><input type="checkbox" id="c63" checked><span class="sw" style="border-color:var(--acc);border-top-style:dotted"></span><span>Point à 63 % (<i>t</i> = <i>τ</i>)</span></label>
 <label><input type="checkbox" id="c5" checked><span class="sw" style="border-color:var(--band);border-top-width:10px"></span><span>Bande ±5 % et <i>t</i><sub>r5%</sub></span></label>
 <label><input type="checkbox" id="cT0"><span class="sw" style="border-color:var(--s);border-top-style:dashed"></span><span>Tangente en <i>t</i><sub>0</sub></span></label>
-<label><input type="checkbox" id="cFix10"><span>Axe du temps fixe (0 à 10 s)</span></label>
 <label><input type="checkbox" id="cFix" checked><span>Axe du temps fixe (0 à 20 s)</span></label>
+<label><input type="checkbox" id="cY10"><span>Axe des ordonnées fixe (0 à 10)</span></label>
 </div>
 
 <div class="card ctl">
@@ -120,6 +121,7 @@ footer{font-size:13px;color:var(--mute)}
 </div>
 </div>
 </div>
+<p class="nav"><a href="index.html">Toutes les pages</a></p>
 </div></header>
 
 <section class="band lower"><div class="wrap cols">
@@ -179,10 +181,11 @@ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 svg.textContent='';
 const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
 const all=[p,...ghosts];
-const tmax=$('cFix10').checked?10:$('cFix').checked?20:niceMax(6*p.tau);
-const ymax=niceMax(($('cT0').checked?1.22:1.12)*Math.max(...all.map(g=>Math.max(g.K*g.E0,$('cE').checked?g.E0:0))));
+const tmax=$('cFix').checked?20:niceMax(6*p.tau);
+const y10=$('cY10').checked;
+const ymax=y10?10:niceMax(($('cT0').checked?1.22:1.12)*Math.max(...all.map(g=>Math.max(g.K*g.E0,$('cE').checked?g.E0:0))));
 const L=44,R=14,T=14,B=34;
-const X=t=>L+t/tmax*(W-L-R), Y=v=>H-B-v/ymax*(H-T-B);
+const X=t=>L+t/tmax*(W-L-R), Y=v=>H-B-Math.min(v,ymax*1.06)/ymax*(H-T-B);
 svg._X=X;svg._inv=x=>(x-L)/(W-L-R)*tmax;svg._tmax=tmax;
 
 // grid + axes
@@ -206,6 +209,7 @@ el('circle',{cx:x5,cy:Y(s(3*p.tau,p)),r:5,fill:'var(--acc)'});
 el('text',{x:x5+6,y:H-B-8,fill:'var(--acc)','font-weight':600},'tr5% = 3τ');
 }}
 
+if(y10&&Math.max(fin,$('cE').checked?p.E0:0)>10)el('text',{x:W-R-4,y:T+14,'text-anchor':'end',fill:'var(--acc)','font-weight':600},'Hors échelle : réduisez K ou E0');
 // asymptote
 el('line',{x1:L,x2:W-R,y1:Y(fin),y2:Y(fin),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'6 5'});
 const kl=$('cT0').checked&&t0!=null&&t0+p.tau>tmax*0.55;
@@ -258,8 +262,7 @@ el('text',{x:X(t1)+5,y:yb-6,fill:'var(--ink)','font-weight':600},'t0 + τ')}
 const ro=new ResizeObserver(draw);ro.observe(svg);
 for(const id of ['K','tau','E0'])$(id).addEventListener('input',draw);
 for(const id of ['cE','cTan','c63','c5','cT0'])$(id).addEventListener('change',draw);
-$('cFix10').addEventListener('change',()=>{if($('cFix10').checked)$('cFix').checked=false;draw()});
-$('cFix').addEventListener('change',()=>{if($('cFix').checked)$('cFix10').checked=false;draw()});
+for(const id of ['cFix','cY10'])$(id).addEventListener('change',draw);
 
 const pick=ev=>{const r=svg.getBoundingClientRect();const t=svg._inv(ev.clientX-r.left);t0=Math.max(0,Math.min(svg._tmax,t));$('cT0').checked=true;draw()};
 let drag=false;
@@ -271,8 +274,8 @@ svg.addEventListener('pointercancel',()=>{drag=false});
 const setP=q=>{$('K').value=q.K;$('tau').value=q.tau;$('E0').value=q.E0};
 $('bPin').addEventListener('click',()=>{const p=P();if(!ghosts.some(g=>g.K===p.K&&g.tau===p.tau&&g.E0===p.E0))ghosts.push(p);if(ghosts.length>8)ghosts.shift();draw()});
 $('bClr').addEventListener('click',()=>{ghosts=[];draw()});
-$('bFK').addEventListener('click',()=>{$('cFix').checked=true;$('cFix10').checked=false;ghosts=[1,2,3,4].map(K=>({K,tau:3,E0:1}));setP({K:5,tau:3,E0:1});draw()});
-$('bFT').addEventListener('click',()=>{$('cFix').checked=true;$('cFix10').checked=false;ghosts=[1,2,3,4].map(tau=>({K:5,tau,E0:1}));setP({K:5,tau:5,E0:1});draw()});
+$('bFK').addEventListener('click',()=>{$('cFix').checked=true;ghosts=[1,2,3,4].map(K=>({K,tau:3,E0:1}));setP({K:5,tau:3,E0:1});draw()});
+$('bFT').addEventListener('click',()=>{$('cFix').checked=true;ghosts=[1,2,3,4].map(tau=>({K:5,tau,E0:1}));setP({K:5,tau:5,E0:1});draw()});
 $('bRst').addEventListener('click',()=>{ghosts=[];t0=null;$('cT0').checked=false;setP(INIT);draw()});
 const root=document.documentElement;
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
