@@ -108,6 +108,8 @@ svg.ch.sm{height:clamp(200px,30vh,300px)}
 <div class="card opts">
 <label><input type="checkbox" id="cAs" checked><span class="sw" style="border-color:var(--s);border-top-style:dotted"></span><span>Asymptote <i>K</i>.<i>a</i>.(<i>t</i> − <i>τ</i>)</span></label>
 <label><input type="checkbox" id="cTr" checked><span class="sw" style="border-color:var(--ink)"></span><span>Cotes du traînage <i>a</i>.<i>τ</i> et du retard <i>τ</i></span></label>
+<label><input type="checkbox" id="cFix"><span>Axe du temps fixe (0 à 20 s)</span></label>
+<label><input type="checkbox" id="cY25"><span>Axe des ordonnées fixe (0 à 25)</span></label>
 </div>
 <div class="card ctl">
 <div class="btns"><button id="bK1" class="pri">Revenir à K = 1</button><button id="bPin">Figer la courbe</button><button id="bClr">Effacer</button></div>
@@ -215,18 +217,22 @@ const k1=Math.abs(p.K-1)<1e-9;
 $('fEc').innerHTML=k1?`<i>a</i>.<i>τ</i> = ${fr(p.a,1)} × ${fr(p.tau,1)} = <em>${fr(p.a*p.tau,2)}</em>`:`<em>infini</em> (écart qui croît de ${fr((1-p.K)*p.a,2)} par seconde)`;
 $('fP').innerHTML=`<i>K</i>.<i>a</i> = ${fr(p.K,2)} × ${fr(p.a,1)} = <em>${fr(p.K*p.a,2)}</em> (entrée : ${fr(p.a,1)})`;
 $('fR').innerHTML=k1?`<i>τ</i> = <em>${fr(p.tau,1)} s</em>`:'— (pentes différentes)';
-const tmax=niceMax(Math.max(6*p.tau,6));
-const ymax=niceMax(1.08*Math.max(p.a*tmax,sr(tmax,p),...ghosts.map(g=>sr(tmax,g))));
+const tfix=$('cFix').checked,y25=$('cY25').checked;
+const tmax=tfix?20:niceMax(Math.max(6*p.tau,6));
+const ymax=y25?25:niceMax(1.08*Math.max(p.a*tmax,sr(tmax,p),...ghosts.map(g=>sr(tmax,g))));
+const yc=ymax*1.05,tAt=(f,t)=>{if(f(t)<=yc)return t;let lo=0,hi=t;for(let i=0;i<40;i++){const m=(lo+hi)/2;f(m)>yc?hi=m:lo=m}return lo};
 const F=frame(svg,{xmax:tmax,ymax,ylabel:'e(t), s(t)'});if(!F)return;const {X,Y,el,lab,path,H,B,L,W,R}=F;
 for(const g of ghosts)el('path',{d:path(t=>sr(t,g)),fill:'none',stroke:'var(--ghost)','stroke-width':2});
 el('path',{d:path(t=>p.a*t),fill:'none',stroke:'var(--e)','stroke-width':2,'stroke-dasharray':'7 5'});
-if($('cAs').checked&&p.tau<tmax)el('line',{x1:X(p.tau),y1:Y(0),x2:X(tmax),y2:Y(p.K*p.a*(tmax-p.tau)),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+const tA=tAt(t=>p.K*p.a*(t-p.tau),tmax);
+if($('cAs').checked&&p.tau<tmax)el('line',{x1:X(p.tau),y1:Y(0),x2:X(tA),y2:Y(p.K*p.a*(tA-p.tau)),stroke:'var(--s)','stroke-width':1.5,'stroke-dasharray':'2 4'});
 el('path',{d:path(t=>sr(t,p)),fill:'none',stroke:'var(--s)','stroke-width':3});
-const te=tmax*0.72;
+const te=tAt(t=>p.a*t/0.9,tmax*0.72);
 lab(X(te)-8,Y(p.a*te)-10,'e(t) = a.t','var(--e)',{'text-anchor':'end'});
-lab(X(tmax*0.9),Y(sr(tmax*0.9,p))+22,'s(t)','var(--s)',{'text-anchor':'middle'});
-if($('cTr').checked&&k1){
+const ts=tAt(t=>sr(t,p)/0.9,tmax*0.9);
+lab(X(ts),Y(sr(ts,p))+22,'s(t)','var(--s)',{'text-anchor':'middle'});
 const t1=Math.min(tmax*0.6,Math.max(4*p.tau,p.tau+1));
+if($('cTr').checked&&k1&&p.a*t1<=ymax){
 const y1=p.a*t1,y2=p.a*(t1-p.tau);
 el('line',{x1:X(t1)-6,x2:X(t1)+6,y1:Y(y1),y2:Y(y1),stroke:'var(--ink)','stroke-width':1});
 F.cote(X(t1),Y(y1),X(t1),Y(y2));
@@ -236,6 +242,7 @@ for(const x of [X(t1-p.tau),X(t1)])el('line',{x1:x,x2:x,y1:Y(y2)+4,y2:Y(y2)+16,s
 F.cote(X(t1-p.tau),Y(y2)+12,X(t1),Y(y2)+12);
 lab(X(t1-p.tau)-8,Y(y2)-8,'τ = '+fr(p.tau,1)+' s','var(--acc)',{'text-anchor':'end'});
 }
+if(y25&&Math.max(p.a*tmax,sr(tmax,p))>25)el('text',{x:W-R-4,y:F.T+14,'text-anchor':'end',fill:'var(--acc)','font-weight':600},tfix?'Hors échelle : réduisez a ou K':'Hors échelle : réduisez a, K ou τ');
 // écart
 const ec=(t,q)=>q.a*t-sr(t,q);
 const vals=[p,...ghosts].map(q=>ec(tmax,q));
@@ -249,7 +256,7 @@ G.el('path',{d:G.path(t=>ec(t,p)),fill:'none',stroke:'var(--acc)','stroke-width'
 const setK=v=>{$('K').value=v;draw()};
 const ro=new ResizeObserver(draw);ro.observe(svg);ro.observe(svgE);
 for(const id of ['K','tau','a'])$(id).addEventListener('input',draw);
-for(const id of ['cAs','cTr'])$(id).addEventListener('change',draw);
+for(const id of ['cAs','cTr','cFix','cY25'])$(id).addEventListener('change',draw);
 $('bK1').addEventListener('click',()=>setK(1));
 $('bPin').addEventListener('click',()=>{ghosts.push(P());if(ghosts.length>8)ghosts.shift();draw()});
 $('bClr').addEventListener('click',()=>{ghosts=[];draw()});
