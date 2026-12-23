@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dépassements du 2e ordre</title>
-<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : dépassements et pseudo-période de la réponse indicielle d'un système du deuxième ordre peu amorti (m < 1). On règle le coefficient d'amortissement m et la pulsation propre ω0 ; la page repère les extrema aux instants tk = k.π/ωp, cote D1, D2 et la pseudo-période Tp, et place le point courant sur l'abaque des dépassements relatifs D1 %, D2 %, D3 % en fonction de m. Mode sombre, simulateur.">
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : dépassements et pseudo-période de la réponse indicielle d'un système du deuxième ordre peu amorti (m < 1). On règle le coefficient d'amortissement m et la pulsation propre ω0 ; la page repère les extrema aux instants tk = k.π/ωp, cote D1, D2 et la pseudo-période Tp, et place le point courant sur l'abaque des dépassements relatifs D1%, D2%, D3% en fonction de m. Mode sombre, simulateur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -91,7 +91,7 @@ svg.ch.sm{height:clamp(200px,30vh,300px)}
 <h3>Réponse indicielle réduite <i>s</i>(<i>t</i>)/(<i>K</i>.<i>E</i><sub>0</sub>)</h3>
 <svg id="chart" class="ch" role="img" aria-label="Réponse indicielle avec extrema, dépassements et pseudo-période"></svg>
 <h3>Abaque des dépassements relatifs en fonction de <i>m</i></h3>
-<svg id="ab" class="ch sm" role="img" aria-label="Dépassements relatifs D1, D2, D3 en fonction de m"></svg>
+<svg id="ab" class="ch sm" role="img" aria-label="Dépassements relatifs D1%, D2%, D3% en fonction de m"></svg>
 <p class="hint">Glissez sur l'abaque pour changer <i>m</i>.</p>
 </div>
 
@@ -99,7 +99,7 @@ svg.ch.sm{height:clamp(200px,30vh,300px)}
 <div class="card ctl">
 <div class="sl"><label for="m"><span>Coefficient d'amortissement <i>m</i></span> <output id="om"></output></label><input id="m" type="range" min="0.05" max="0.95" step="0.01" value="0.25"></div>
 <div class="sl"><label for="w"><span>Pulsation propre <i>ω</i><sub>0</sub></span> <span><output id="ow"></output> <small>rad/s</small></span></label><input id="w" type="range" min="0.5" max="10" step="0.1" value="2"></div>
-<div class="btns"><button id="b5">D1 = 5 %</button><button id="b10">D1 = 10 %</button><button id="b20">D1 = 20 %</button></div>
+<div class="btns"><button id="b5"><span><i>D</i><sub>1%</sub> = 5 %</span></button><button id="b10"><span><i>D</i><sub>1%</sub> = 10 %</span></button><button id="b20"><span><i>D</i><sub>1%</sub> = 20 %</span></button></div>
 </div>
 <div class="card figs" aria-live="polite">
 <div class="fig"><span>Pseudo-pulsation</span><b><i>ω</i><sub>p</sub> = <i>ω</i><sub>0</sub>.√(1−<i>m</i>²) = <em id="fwp"></em></b></div>
@@ -214,6 +214,12 @@ $('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'d
 sync()}
 
 const svg=$('chart'),ab=$('ab');
+// étiquette de graphe contenant D avec l'indice « k% »
+function labD(lab,x,y,avant,k,apres,col,ex){const t=lab(x,y,avant,col,ex);
+const ts=(s,a)=>{const e=document.createElementNS(NS,'tspan');for(const c in a)e.setAttribute(c,a[c]);e.textContent=s;t.appendChild(e)};
+ts('D',{'font-style':'italic'});ts(k+'%',{dy:4,'font-size':'75%'});if(apres)ts(apres,{dy:-4});
+// copie sans contour par-dessus : le fond blanc d'un morceau ne rogne pas le précédent
+const c=t.cloneNode(true);c.style.stroke='none';t.after(c)}
 const INIT={m:0.25,w:2};
 const P=()=>({m:+$('m').value,w:+$('w').value});
 function draw(){
@@ -237,7 +243,7 @@ el('circle',{cx:x,cy:y,r:5,fill:k%2?'var(--acc)':'var(--panel)',stroke:'var(--ac
 if($('cD').checked){for(const k of [1,2]){if(tk(k)>tmax)continue;const x=X(tk(k)),y=Y(sk(k)),y1=Y(1);
 el('line',{x1:x-24,x2:x+24,y1:y,y2:y,stroke:'var(--ink)','stroke-width':1.5});
 if(Math.abs(y1-y)>14)cote(x+14,y,x+14,y1);
-lab(x+22,(y+y1)/2+5,`D${k} = ${fr(100*D**k,1)} %`,'var(--ink)')}}
+labD(lab,x+22,(y+y1)/2+5,'',k,` = ${fr(100*D**k,1)} %`,'var(--ink)')}}
 if($('cTp').checked&&tk(3)<=tmax){const xa=X(tk(1)),xb=X(tk(3)),yc=Y(1+D)-18;
 for(const x of [xa,xb])el('line',{x1:x,x2:x,y1:H-B,y2:yc-8,stroke:'var(--ink)','stroke-width':1.5});
 cote(xa,yc,xb,yc);lab((xa+xb)/2,yc-6,'Tp = '+fr(Tp)+' s','var(--ink)',{'text-anchor':'middle','font-weight':700,'font-size':15})}
@@ -247,12 +253,12 @@ const G=frame(ab,{xmax:1,xticks:[0,0.2,0.4,0.6,0.8,1],ymax:100,yticks:[0,20,40,6
 if(G){const {X,Y,el,lab,path,H,B,L}=G;
 const cols=['var(--acc)','var(--s)','var(--mute)'];
 for(const k of [1,2,3]){el('path',{d:path(m=>100*Dm(m)**k),fill:'none',stroke:cols[k-1],'stroke-width':k===1?3:2});
-const ml=[0.4,0.22,0.1][k-1];lab(X(ml)+6,Y(100*Dm(ml)**k)-6,`D${k} %`,cols[k-1])}
+const ml=[0.4,0.22,0.1][k-1];labD(lab,X(ml)+6,Y(100*Dm(ml)**k)-6,'',k,'',cols[k-1])}
 for(const v of [5,10]){el('line',{x1:L,x2:X(1),y1:Y(v),y2:Y(v),stroke:'var(--acc)','stroke-width':1,'stroke-dasharray':'2 4'});lab(X(0.93),Y(v)-3,v+' %','var(--acc)',{'text-anchor':'end','font-size':12})}
 const x=X(p.m);el('line',{x1:x,x2:x,y1:Y(100),y2:H-B,stroke:'var(--ink)','stroke-width':1.5,'stroke-dasharray':'6 4'});
 el('line',{x1:L,x2:x,y1:Y(100*D),y2:Y(100*D),stroke:'var(--acc)','stroke-width':1.5,'stroke-dasharray':'2 3'});
 for(const k of [1,2,3])el('circle',{cx:x,cy:Y(100*D**k),r:k===1?6:4,fill:cols[k-1]});
-const right=p.m<0.6;lab(x+(right?8:-8),Y(100*D)-8,`m = ${fr(p.m,2)} ; D1 = ${fr(100*D,1)} %`,'var(--acc)',right?{}:{'text-anchor':'end'});
+const right=p.m<0.6;labD(lab,x+(right?8:-8),Y(100*D)-8,`m = ${fr(p.m,2)} ; `,1,` = ${fr(100*D,1)} %`,'var(--acc)',right?{}:{'text-anchor':'end'});
 ab._inv=G.inv}
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);ro.observe(ab);
