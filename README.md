@@ -13,6 +13,7 @@ Site : https://gillesm59.github.io/cours-etude-temporelle/
 | Abaque du temps de réponse réduit | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_abaque.html | `qr/QR_2e_ordre_abaque.png` |
 | Identification d'un 2e ordre | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_identification.html | `qr/QR_2e_ordre_identification.png` |
 | Identification de T1 et T2 avec Python (TD 11) | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_identification_python.html | `qr/QR_2e_ordre_identification_python.png` |
+| Tester un modèle du 2e ordre (TD 11) | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_test_modele.html | `qr/QR_2e_ordre_test_modele.png` |
 | Second ordre apériodique et pôle dominant | https://gillesm59.github.io/cours-etude-temporelle/2e_ordre_pole_dominant.html | `qr/QR_2e_ordre_pole_dominant.png` |
 
 ## Ajouter une page
