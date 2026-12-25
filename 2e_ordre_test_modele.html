@@ -208,7 +208,7 @@ const EX=[
 const CH={K:['<i>K</i>','gain statique'],m:['<i>m</i>','amortissement'],w:['<i>ω</i><sub>0</sub>','rad/s'],T1:['<i>T</i><sub>1</sub>','s'],T2:['<i>T</i><sub>2</sub>','s']};
 const den1='1 + <span class="frac"><span>2.<i>m</i></span><span><i>ω</i><sub>0</sub></span></span>.<i>p</i> + <span class="frac"><span><i>p</i>²</span><span><i>ω</i><sub>0</sub>²</span></span>';
 const st=EX.map(()=>({v:{},p:null,keep:[]}));   // saisies, essai tracé, essais gardés
-let n=3;
+let n=0;
 const noms=()=>EX[n].osc?['K','m','w']:['K','T1','T2'];
 const lire=x=>/^[+-]?(\d+([.,]\d*)?|[.,]\d+)$/.test(x.trim())?Number(x.trim().replace(',','.')):NaN;
 const modele=(e,p)=>{const [m,w]=e.osc?[p.m,p.w]:[(p.T1+p.T2)/(2*Math.sqrt(p.T1*p.T2)),1/Math.sqrt(p.T1*p.T2)];
@@ -248,7 +248,7 @@ const r=svg.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)svg.scrollI
 $('bKeep').onclick=()=>{const S=st[n];if(!S.p)return;S.keep.push(S.p);if(S.keep.length>3)S.keep.shift();S.p=null;maj()};
 $('bClr').onclick=()=>{st[n]={v:{},p:null,keep:[]};choisir(n)};
 new ResizeObserver(draw).observe(svg);
-theme();choisir(3);
+theme();choisir(0);
 }
 </script>
 </body>
