@@ -103,6 +103,8 @@ overflow:auto;max-height:min(68vh,760px);border:1.5px solid var(--line);border-r
 #err{margin:0;font:13px/1.45 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
 #tip{border:1.5px solid var(--acc);border-radius:10px;padding:10px 12px}
 #tip p{margin:0}#tip p+p{margin-top:6px}
+#oTD[hidden]{display:none}
+#figs.nc [id=courbe_td]{display:none}
 #figs svg{display:block;width:100%;height:auto;fill:var(--ink)}
 .res{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);scroll-margin-top:10px}
 @media(min-width:1000px){.res{position:sticky;top:12px}}
@@ -131,6 +133,7 @@ ol.props{padding-left:20px;margin:0}ol.props li{margin-bottom:8px}
 <div id="tip" role="alert"></div>
 <pre id="out"></pre>
 <div id="figs"></div>
+<div class="opts" id="oTD" hidden><label><input type="checkbox" id="cTD" checked><span class="sw" style="border-color:var(--acc);border-top-width:6px;opacity:.6"></span><span>Courbe du TD</span></label></div>
 <pre id="err"></pre>
 </div>
 </div>
@@ -146,13 +149,13 @@ ol.props{padding-left:20px;margin:0}ol.props li{margin-bottom:8px}
 <li>Remplacez les <code>...</code> par le gain statique <i>K</i> et par vos dix valeurs, <b>séparées par des virgules</b>.</li>
 <li>Les nombres décimaux s'écrivent avec un <b>point</b> : <code>12.5</code> et non <code>12,5</code>.</li>
 <li>Appuyez sur <b>Exécuter</b> (ou Ctrl + Entrée). Le calcul essaie près de 20 000 couples : il peut durer quelques secondes.</li>
-<li>Vérifiez sur le tracé que la courbe du modèle passe par vos points.</li>
+<li>Sur le tracé, comparez la courbe du modèle à vos points et à la <b>courbe du TD</b>, superposée en rose : là où elles s'écartent, le modèle s'éloigne de la mesure.</li>
 </ol>
 <p class="hint">Python fonctionne dans votre navigateur : rien n'est envoyé. Votre programme est conservé sur cet appareil. Le premier chargement demande environ 20 Mo.</p>
 </div>
 <div>
 <h2>À vous de jouer</h2>
-<details><summary>La courbe du modèle ne passe pas par les points : que vérifier ?</summary><p>D'abord <i>K</i> : c'est le rapport entre la valeur finale et l'amplitude <i>E</i><sub>0</sub> de l'échelon, pas la valeur finale. Ensuite, un point isolé loin de la courbe signale souvent une erreur de lecture ou de saisie.</p></details>
+<details><summary>La courbe du modèle ne suit pas la courbe du TD : que vérifier ?</summary><p>D'abord <i>K</i> : c'est le rapport entre la valeur finale et l'amplitude <i>E</i><sub>0</sub> de l'échelon, pas la valeur finale. Ensuite, un point situé hors de la courbe du TD signale souvent une erreur de lecture ou de saisie.</p></details>
 <details><summary>Vos relevés sont-ils assez précis ?</summary><p>Modifiez une ou plusieurs valeurs de votre incertitude de lecture et relancez le programme. De combien <i>T</i><sub>1</sub> et <i>T</i><sub>2</sub> changent-ils ? Combien de chiffres significatifs pouvez-vous garder ?</p></details>
 <details><summary>Dix relevés sont-ils nécessaires ?</summary><p>Retirez quelques instants de <code>t_mes</code> et les valeurs correspondantes de <code>s_mes</code>, puis comparez les résultats. Quels instants sont les plus utiles ?</p></details>
 <p></p>
@@ -240,9 +243,18 @@ import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
 
+# courbe du TD (même lissage que la figure de l'énoncé), instants régulièrement espacés de 0 à 3.987 s
+_TD = np.array([0.0, 1.3, 3.9, 7.5, 12.1, 17.3, 23.0, 28.9, 35.0, 41.2, 47.2, 53.3, 59.1, 64.8, 70.4, 75.7, 80.7, 85.6, 90.1, 94.5, 98.7, 102.6, 106.3, 109.8, 113.0, 116.1, 119.0, 121.7, 124.3, 126.7, 128.9, 131.0, 132.9, 134.7, 136.5, 138.1, 139.5, 140.9, 142.2, 143.4, 144.6, 145.6, 146.6, 147.5, 148.4, 149.1, 149.9, 150.6, 151.2, 151.9, 152.4, 152.9, 153.4, 153.9, 154.3, 154.7, 155.1, 155.4, 155.7, 156.0, 156.3, 156.6, 156.8, 157.0, 157.2, 157.5, 157.6, 157.8, 157.9, 158.1, 158.3, 158.3, 158.5, 158.7, 158.7, 158.7])
+
+def _superposer(fig):
+    for ax in fig.axes:
+        if ax.get_ylabel() == "s(t)" and ax.lines:
+            ax.plot(np.linspace(0, 3.987, len(_TD)), _TD, "-", color="#e0145f", lw=5, alpha=.6, zorder=1, gid="courbe_td")
+
 def _show(*a, **k):
     for i in plt.get_fignums():
         b = io.StringIO()
+        _superposer(plt.figure(i))
         plt.figure(i).savefig(b, format="svg", bbox_inches="tight", metadata={"Date": None})
         _fig(b.getvalue())
     plt.close("all")
@@ -398,7 +410,7 @@ $('bDl').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(
 let w=null,state='',queued=false;
 function status(t,on){$('stat').textContent=t;$('stat').classList.toggle('on',!!on)}
 function tip(lines){$('tip').textContent='';for(const l of lines){const p=document.createElement('p');p.textContent=l;$('tip').appendChild(p)}}
-const clear=()=>{tip([]);$('out').textContent='';$('err').textContent='';$('figs').textContent=''};
+const clear=()=>{tip([]);$('out').textContent='';$('err').textContent='';$('figs').textContent='';$('oTD').hidden=true};
 const btn=()=>{$('bRun').textContent=state==='fail'?'Réessayer':'Exécuter';$('bRun').disabled=state==='run'||queued;$('bStop').disabled=!(state==='run'||queued)};
 function boot(msg){state='load';status(msg||'Chargement de Python…',true);btn();
 const src=$('wk').textContent.replaceAll('CDN',CDN);
@@ -416,9 +428,10 @@ else if(t==='fail')fail();
 btn()}}
 function fail(){if(w)w.terminate();w=null;state='fail';queued=false;status('Python n\'a pas pu être chargé.');tip(['Vérifiez la connexion Internet, puis appuyez sur Réessayer. Si le problème persiste, mettez votre navigateur à jour.']);btn()}
 // couleurs de matplotlib reliées au thème de la page
-const COL={'#000000':'var(--ink)','#ffffff':'var(--panel)','#b0b0b0':'var(--line)','#cccccc':'var(--line)'};
-function figure(s){const d=new DOMParser().parseFromString(s.replace(/#(000000|ffffff|b0b0b0|cccccc)\b/g,c=>COL[c]),'image/svg+xml').documentElement;
-d.removeAttribute('width');d.removeAttribute('height');d.setAttribute('role','img');d.setAttribute('aria-label','Tracé produit par le programme');$('figs').appendChild(document.importNode(d,true))}
+const COL={'#000000':'var(--ink)','#ffffff':'var(--panel)','#b0b0b0':'var(--line)','#cccccc':'var(--line)','#e0145f':'var(--acc)'};
+function figure(s){const d=new DOMParser().parseFromString(s.replace(/#(000000|ffffff|b0b0b0|cccccc|e0145f)\b/g,c=>COL[c]),'image/svg+xml').documentElement;
+d.removeAttribute('width');d.removeAttribute('height');d.setAttribute('role','img');d.setAttribute('aria-label','Tracé produit par le programme');$('figs').appendChild(document.importNode(d,true));if(d.querySelector('[id=courbe_td]'))$('oTD').hidden=false}
+$('cTD').onchange=()=>$('figs').classList.toggle('nc',!$('cTD').checked);
 function show(){const r=$('res').getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.6)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function exec(){clear();state='run';status('Calcul en cours…',true);w.postMessage(code.value);btn()}
 function go(){if(state==='fail'){clear();boot();return}
