@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identification de T1 et T2 avec Python</title>
+<meta name="claude:search" content="Page interactive de cours de sciences de l'ingénieur : programme Python exécutable dans le navigateur, sans compte ni installation, pour identifier les constantes de temps T1 et T2 d'un système du deuxième ordre sans dépassement par la méthode des moindres carrés. L'élève complète le gain statique et ses relevés, exécute et compare le modèle aux mesures. TD, exercice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f4f9);
+--mute:light-dark(#4b6772,#9dbcc8);--line:light-dark(#b9d6e1,#1f4a5b);
+--s:light-dark(#0a5f86,#5cc8f2);--acc:light-dark(#e0145f,#ff5a96);--band:light-dark(rgba(224,20,95,.20),rgba(255,90,150,.28));
+--e:light-dark(#7d939c,#7f9ca8);--ghost:light-dark(rgba(6,34,46,.28),rgba(230,244,249,.30));--env:light-dark(rgba(10,95,134,.55),rgba(92,200,242,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{flex:none}
+header p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.eq{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:14px}
+.eq i{font-style:italic}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;align-self:end}
+.frac>span:last-child{align-self:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+svg.ch{display:block;width:100%;height:clamp(280px,52vh,520px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+svg.ch text{font:13px Inter,system-ui,sans-serif}svg.ch text:not([fill]){fill:var(--ink)}
+svg.ch text.h{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.ctl{display:grid;gap:14px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font-family:"Space Grotesk",sans-serif;font-size:22px;color:var(--s)}
+.sl small{font-weight:400;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s);margin:0}
+input[type=range]:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fig{border-top:2px solid var(--line);padding-top:6px}
+.fig b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.25}
+.fig>span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500}.fig b i{font-style:italic}.fig b em{font-style:normal;font-weight:700}
+.fig.a b{color:var(--acc)}
+.fig.r b{color:var(--s);font-weight:700}
+.opts{display:grid;gap:2px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--s);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--s);color:var(--panel);border-color:var(--s)}
+.lower{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:800px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.props{padding-left:20px;margin:0}
+ul.props li{margin-bottom:8px}
+ul.props b{color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+svg.ch.sm{height:clamp(200px,30vh,300px)}
+.card h3{font:700 17px 'Space Grotesk',Inter,sans-serif;margin:14px 2px 4px}
+.card h3:first-child{margin-top:0}
+.nav{font-size:14px;margin-top:8px}.nav a{color:var(--s)}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;align-items:center}.num input{font:16px Inter,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ok{color:light-dark(#178a4c,#5fd69a)}.ko{color:var(--acc)}
+</style>
+</head>
+<body>
+<style>
+.main.py{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.main.py{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.main.py>*{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.ed{--k:light-dark(#0a5f86,#5cc8f2);--c:light-dark(#4b6772,#9dbcc8);--st:light-dark(#17693f,#5fd69a);--n:light-dark(#9a3b00,#ffb27a);
+overflow:auto;max-height:min(68vh,760px);border:1.5px solid var(--line);border-radius:10px;background:var(--panel);display:grid;grid-template-columns:auto minmax(max-content,1fr);overscroll-behavior-x:contain}
+.ed:focus-within{border-color:var(--s)}
+.ed pre,.ed textarea{margin:0;padding:10px 12px;border:0;font:14px/1.5 ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;white-space:pre;tab-size:4;letter-spacing:0;font-variant-ligatures:none}
+#gut{min-width:max-content;position:sticky;left:0;z-index:2;background:var(--panel);color:var(--mute);text-align:right;padding-right:8px;border-right:1px solid var(--line);user-select:none;-webkit-user-select:none}
+#hl{grid-area:1/2;pointer-events:none}
+#code{grid-area:1/2;z-index:1;width:100%;height:100%;resize:none;overflow:hidden;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);outline:none;border-radius:0;display:block}
+#code::selection{background:light-dark(rgba(10,95,134,.25),rgba(92,200,242,.35))}
+#hl .k{color:var(--k);font-weight:700}#hl .c{color:var(--c)}#hl .s{color:var(--st)}#hl .n{color:var(--n)}
+#hl .todo{background:var(--band);outline:1.5px dashed var(--acc);border-radius:3px}
+@media(pointer:coarse){.ed pre,.ed textarea{font-size:16px}#gut{padding-left:6px;padding-right:5px}}
+.card h2{font-size:20px;margin:0}
+.stat{font-size:14px;color:var(--mute);margin:0;min-height:1.5em}
+.stat.on::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;border:2px solid var(--s);border-right-color:transparent;border-radius:50%;animation:tr .9s linear infinite}
+@keyframes tr{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.stat.on::before{animation:none}}
+#out{margin:0;font:15px/1.5 ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+#out:empty,#tip:empty,#figs:empty,#err:empty{display:none}
+#err{margin:0;font:13px/1.45 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+#tip{border:1.5px solid var(--acc);border-radius:10px;padding:10px 12px}
+#tip p{margin:0}#tip p+p{margin-top:6px}
+#figs svg{display:block;width:100%;height:auto;fill:var(--ink)}
+.res{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);scroll-margin-top:10px}
+@media(min-width:1000px){.res{position:sticky;top:12px}}
+button:disabled{opacity:.5;cursor:default}
+code{font:.92em ui-monospace,Consolas,Menlo,monospace}
+ol.props{padding-left:20px;margin:0}ol.props li{margin-bottom:8px}
+</style>
+<header class="band"><div class="wrap">
+<div class="top"><h1>Identification de <i>T</i><sub>1</sub> et <i>T</i><sub>2</sub> avec Python</h1><button id="bTheme" aria-pressed="false">Mode sombre</button></div>
+<p>Réponse sans dépassement du TD 11 : complétez le programme avec le gain statique et vos dix relevés, puis exécutez-le ici, sans compte ni installation.</p>
+<div class="eq">
+<span><i>H</i>(<i>p</i>) = <span class="frac"><span><i>K</i></span><span>(1 + <i>T</i><sub>1</sub>.<i>p</i>).(1 + <i>T</i><sub>2</sub>.<i>p</i>)</span></span></span>
+<span>avec <i>T</i><sub>1</sub> &gt; <i>T</i><sub>2</sub></span>
+</div>
+
+<div class="main py">
+<div class="card">
+<div class="btns"><button id="bRun" class="pri">Exécuter</button><button id="bStop" disabled>Arrêter</button><button id="bK">Compléter K</button><button id="bS">Compléter les relevés</button></div>
+<div class="ed"><pre id="gut" aria-hidden="true"></pre><pre id="hl" aria-hidden="true"></pre><textarea id="code" aria-label="Programme Python à compléter" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+<div class="btns"><button id="bReset">Revenir au programme de départ</button><button id="bDl">Télécharger le programme</button></div>
+</div>
+<div>
+<div class="card res" id="res">
+<h2>Résultat</h2>
+<p class="stat" id="stat" role="status"></p>
+<div id="tip" role="alert"></div>
+<pre id="out"></pre>
+<div id="figs"></div>
+<pre id="err"></pre>
+</div>
+</div>
+</div>
+<p class="nav"><a href="index.html">Toutes les pages</a></p>
+</div></header>
+
+<section class="band lower"><div class="wrap cols">
+<div>
+<h2>Mode d'emploi</h2>
+<ol class="props">
+<li>Relevez <i>s</i>(<i>t</i>) sur la courbe du TD aux dix instants de <code>t_mes</code>.</li>
+<li>Remplacez les <code>...</code> par le gain statique <i>K</i> et par vos dix valeurs, <b>séparées par des virgules</b>.</li>
+<li>Les nombres décimaux s'écrivent avec un <b>point</b> : <code>12.5</code> et non <code>12,5</code>.</li>
+<li>Appuyez sur <b>Exécuter</b> (ou Ctrl + Entrée). Le calcul essaie près de 20 000 couples : il peut durer quelques secondes.</li>
+<li>Vérifiez sur le tracé que la courbe du modèle passe par vos points.</li>
+</ol>
+<p class="hint">Python fonctionne dans votre navigateur : rien n'est envoyé. Votre programme est conservé sur cet appareil. Le premier chargement demande environ 20 Mo.</p>
+</div>
+<div>
+<h2>À vous de jouer</h2>
+<details><summary>La courbe du modèle ne passe pas par les points : que vérifier ?</summary><p>D'abord <i>K</i> : c'est le rapport entre la valeur finale et l'amplitude <i>E</i><sub>0</sub> de l'échelon, pas la valeur finale. Ensuite, un point isolé loin de la courbe signale souvent une erreur de lecture ou de saisie.</p></details>
+<details><summary>Vos relevés sont-ils assez précis ?</summary><p>Modifiez une ou plusieurs valeurs de votre incertitude de lecture et relancez le programme. De combien <i>T</i><sub>1</sub> et <i>T</i><sub>2</sub> changent-ils ? Combien de chiffres significatifs pouvez-vous garder ?</p></details>
+<details><summary>Dix relevés sont-ils nécessaires ?</summary><p>Retirez quelques instants de <code>t_mes</code> et les valeurs correspondantes de <code>s_mes</code>, puis comparez les résultats. Quels instants sont les plus utiles ?</p></details>
+<p></p>
+<footer>Programme du TD 11 « Systèmes du second ordre », S2I. Python est exécuté par <a href="https://pyodide.org" style="color:var(--s)">Pyodide</a>. <a href="index.html" style="color:var(--s)">Toutes les pages</a></footer>
+</div>
+</div></section>
+
+<script type="text/plain" id="prog">
+# Identification d'un 2e ordre sans dépassement : recherche de T1 et T2
+#
+# Idée : on essaie un très grand nombre de couples (T1, T2). Pour chacun, on
+# calcule la réponse du modèle et on la compare aux mesures. On garde le couple
+# dont la réponse passe le plus près de tous les points mesurés.
+
+import numpy as np                 # calculs sur des tableaux de valeurs
+import matplotlib.pyplot as plt    # tracé des courbes
+
+# --- 1. Mesures ---------------------------------------------------------------
+E0 = 80      # amplitude de l'échelon d'entrée
+K = ...      # À COMPLÉTER : gain statique, lu sur la valeur finale
+
+# Les deux tableaux vont ensemble : s_mes[i] est la valeur lue à l'instant t_mes[i]
+t_mes = np.array([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4])
+s_mes = np.array([...])      # À COMPLÉTER : les dix valeurs lues sur la courbe
+
+# --- 2. Modèle ----------------------------------------------------------------
+def modele(t, T1, T2):
+    """Réponse à l'échelon E0 de K/((1+T1.p)(1+T2.p)), formule du cours.
+    t peut être un tableau : le résultat est alors un tableau de même taille."""
+    return K*E0*(1 - T1/(T1 - T2)*np.exp(-t/T1) + T2/(T1 - T2)*np.exp(-t/T2))
+
+# --- 3. Écart entre le modèle et les mesures ----------------------------------
+def ecart(T1, T2):
+    """Un seul nombre qui dit si le couple (T1, T2) est bon : plus il est petit,
+    plus la courbe du modèle passe près des points mesurés."""
+    differences = s_mes - modele(t_mes, T1, T2)   # une différence par mesure
+    return np.sum(differences**2)                 # somme des carrés
+
+# --- 4. Recherche du meilleur couple ------------------------------------------
+pas = 0.01                   # écart entre deux valeurs essayées, en secondes
+ecart_min = float("inf")     # plus petit écart trouvé ; infini au départ, pour
+                             # que le premier couple essayé soit toujours retenu
+for T1 in np.arange(pas, 2, pas):                 # T1 : 0,01 ; 0,02 ; ... ; 1,99
+    for T2 in np.arange(pas, T1 - pas/2, pas):    # T2 : de 0,01 à T1 - 0,01
+        e = ecart(T1, T2)
+        if e < ecart_min:                # ce couple est meilleur que les précédents :
+            ecart_min = e                # on retient son écart
+            T1_opt, T2_opt = T1, T2      # et ses deux constantes de temps
+
+# --- 5. Résultats -------------------------------------------------------------
+# Racine de la moyenne des carrés : écart typique entre un point et la courbe,
+# dans la même unité que s(t)
+ecart_moyen = np.sqrt(ecart_min/len(t_mes))
+print("T1 =", round(T1_opt, 2), "s ; T2 =", round(T2_opt, 2), "s")
+print("Écart moyen :", round(ecart_moyen, 1))
+
+# --- 6. Tracé : les points doivent être sur la courbe -------------------------
+t = np.linspace(0, 4, 400)               # 400 instants, pour une courbe lisse
+plt.plot(t_mes, s_mes, "ko", label="mesures")                    # "ko" : points noirs
+plt.plot(t, modele(t, T1_opt, T2_opt), "k-", label="modèle")     # "k-" : trait noir
+plt.xlabel("t (s)")
+plt.ylabel("s(t)")
+plt.grid()
+plt.legend()
+plt.show()
+</script>
+<script type="text/plain" id="wk">
+
+let run;
+const say=(t,d)=>postMessage({t,d});
+(async()=>{
+try{
+const {loadPyodide}=await import('CDNpyodide.mjs');
+const py=await loadPyodide({indexURL:'CDN',env:{MPLBACKEND:'agg',HOME:'/home/pyodide'}});
+say('step','Chargement des bibliothèques de calcul et de tracé…');
+await py.loadPackage(['numpy','matplotlib'],{messageCallback(){},errorCallback(){}});
+let n=0;
+py.setStdout({batched:s=>{if(n<500)say('out',s+'\n');else if(n===500)say('out','(affichage interrompu après 500 lignes)\n');n++}});
+py.setStderr({batched(){}});
+py.globals.set('_fig',s=>say('fig',s));
+py.runPython(`
+import io, sys, ast, traceback, linecache, warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import matplotlib
+import matplotlib.pyplot as plt
+
+def _show(*a, **k):
+    for i in plt.get_fignums():
+        b = io.StringIO()
+        plt.figure(i).savefig(b, format="svg", bbox_inches="tight", metadata={"Date": None})
+        _fig(b.getvalue())
+    plt.close("all")
+plt.show = _show
+
+def _incomplet(v):
+    if v is Ellipsis:
+        return True
+    return isinstance(v, np.ndarray) and v.dtype == object and any(x is Ellipsis for x in v.ravel())
+
+def _conseils(ns, exc):
+    c = []
+    if isinstance(exc, SyntaxError):
+        return ["Erreur d'écriture à la ligne %s : vérifiez les virgules entre les valeurs, les crochets et les parenthèses." % exc.lineno]
+    if _incomplet(ns.get("K")):
+        c.append("K n'est pas complété : remplacez les ... par le gain statique.")
+    elif isinstance(ns.get("K"), tuple):
+        c.append("K contient une virgule : un nombre décimal s'écrit avec un point.")
+    s, t = ns.get("s_mes"), ns.get("t_mes")
+    if _incomplet(s):
+        c.append("s_mes n'est pas complété : remplacez les ... par vos relevés, séparés par des virgules.")
+    elif isinstance(s, np.ndarray) and isinstance(t, np.ndarray) and s.size != t.size:
+        c.append("s_mes contient %d valeur(s) pour %d instants dans t_mes : il en faut autant. Un nombre décimal s'écrit avec un point, pas une virgule." % (s.size, t.size))
+    return c
+
+def _executer(src):
+    plt.close("all")
+    matplotlib.rcdefaults()
+    matplotlib.rcParams.update({"figure.figsize": (6, 4.2), "font.size": 12})
+    ns = {"__name__": "__main__"}
+    err = ""
+    exc = None
+    linecache.cache["programme"] = (len(src), None, src.splitlines(True), "programme")
+    try:
+        exec(compile(src, "programme", "exec"), ns)
+    except BaseException as e:
+        exc = e
+        tb = e.__traceback__
+        while tb is not None and tb.tb_frame.f_code.co_filename != "programme":
+            tb = tb.tb_next
+        err = "".join(traceback.format_exception(type(e), e, tb))
+    sys.stdout.flush()
+    plt.close("all")
+    return "\\n".join(_conseils(ns, exc)), err
+`);
+run=py.globals.get('_executer');
+onmessage=ev=>{n=0;try{const r=run(ev.data),[tip,err]=r.toJs();r.destroy();say('done',{tip,err})}catch(e){say('done',{tip:'',err:String(e)})}};
+say('ready');
+}catch(e){say('fail',String(e))}
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const fr=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const crit=m=>Math.abs(m-1)<1e-9;
+// réponse indicielle normalisée du 2e ordre (K.E0 = 1), temps réduit u = ω0.t
+function rn(u,m){
+if(u<=0)return 0;
+if(crit(m))return 1-(1+u)*Math.exp(-u);
+if(m<1){const r=Math.sqrt(1-m*m);return 1-Math.exp(-m*u)/r*Math.sin(r*u+Math.acos(m))}
+const r=Math.sqrt(m*m-1),a=1/(m-r),b=1/(m+r);return 1-(a*Math.exp(-u/a)-b*Math.exp(-u/b))/(a-b);
+}
+// temps de réponse réduit tr5%.ω0 (ne dépend que de m), calculé sur la courbe
+const trCache=new Map();
+function trw(m){
+const k=m.toPrecision(5);if(trCache.has(k))return trCache.get(k);
+let U;if(m<1&&!crit(m))U=Math.log(20/Math.sqrt(1-m*m))/m+2;else if(crit(m))U=12;else U=8/(m-Math.sqrt(m*m-1));
+const N=8000,out=u=>Math.abs(rn(u,m)-1)>0.05;
+let i=N;while(i>0&&!out(i/N*U))i--;
+let a=i/N*U,b=(i+1)/N*U;for(let j=0;j<40;j++){const c=(a+b)/2;if(out(c))a=c;else b=c}
+trCache.set(k,b);return b;
+}
+const Dm=m=>m<1?Math.exp(-Math.PI*m/Math.sqrt(1-m*m)):0;
+const NICE=[1,1.5,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const niceMax=v=>NICE.find(n=>n>=v)||Math.ceil(v/50)*50;
+const step=m=>m<=1.2?0.2:m<=2?0.5:m<=5?1:m<=12?2:m<=30?5:m<=60?10:20;
+// repère : axes, grille, flèches de cote ; renvoie les outils de tracé
+function frame(svg,o){
+const W=svg.clientWidth,H=svg.clientHeight;if(!W)return null;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.textContent='';
+const el=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+const lab=(x,y,t,col,ex={})=>el('text',{x,y,fill:col,class:'h','font-weight':600,...ex},t);
+const df=el('defs',{});const mk=document.createElementNS(NS,'marker');for(const [k,v] of Object.entries({id:svg.id+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'}))mk.setAttribute(k,v);const mp=document.createElementNS(NS,'path');mp.setAttribute('d','M0,1L10,5L0,9z');mp.setAttribute('fill','var(--ink)');mk.appendChild(mp);df.appendChild(mk);
+const L=o.L||46,R=14,T=14,B=34;
+const xmin=o.xmin||0,ymin=o.ymin||0,fx=o.xlog?Math.log10:v=>v,fy=o.ylog?Math.log10:v=>v;
+const X=v=>L+(fx(v)-fx(o.xlog?xmin:xmin))/(fx(o.xmax)-fx(xmin))*(W-L-R);
+const Y=v=>H-B-(fy(v)-fy(ymin))/(fy(o.ymax)-fy(ymin))*(H-T-B);
+const inv=x=>{const f=(x-L)/(W-L-R);return o.xlog?10**(fx(xmin)+f*(fx(o.xmax)-fx(xmin))):xmin+f*(o.xmax-xmin)};
+const yt=o.yticks||(()=>{const a=[],s=step(o.ymax-ymin);for(let v=ymin;v<=o.ymax+1e-9;v+=s)a.push(v);return a})();
+const xt=o.xticks||(()=>{const a=[],r=o.xmax-xmin,s=r<=4?0.5:r<=10?1:r<=20?2:r<=50?5:10;for(let v=xmin;v<=o.xmax+1e-9;v+=s)a.push(v);return a})();
+for(const v of yt){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1});el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',fill:'var(--mute)'},fr(v,2))}
+for(const v of xt){if(o.xlog)el('line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line)','stroke-width':1});el('text',{x:X(v),y:H-B+18,'text-anchor':'middle',fill:'var(--mute)'},fr(v,2))}
+el('line',{x1:L,x2:L,y1:T,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,stroke:'var(--mute)','stroke-width':1.5});
+el('text',{x:W-R,y:H-B-6,'text-anchor':'end',fill:'var(--mute)'},o.xlabel||'t (s)');
+if(o.ylabel)el('text',{x:L+6,y:T+12,fill:'var(--mute)'},o.ylabel);
+const path=(f,n)=>{n=n||Math.max(300,Math.round(W));let d='';for(let i=0;i<=n;i++){const v=o.xlog?10**(fx(xmin)+i/n*(fx(o.xmax)-fx(xmin))):xmin+i/n*(o.xmax-xmin);const y=Math.max(o.ylog?o.ymin:ymin-(o.ymax-ymin)*0.05,Math.min(o.ymax*(o.ylog?1:1.05),f(v)));d+=(i?'L':'M')+X(v).toFixed(1)+','+Y(y).toFixed(1)}return d};
+const cote=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'var(--ink)','stroke-width':1.5,'marker-start':`url(#${svg.id}ar)`,'marker-end':`url(#${svg.id}ar)`});
+return {W,H,L,R,T,B,X,Y,inv,el,lab,path,cote};
+}
+function band(F,fin){const {X,Y,el,lab,L,W,R}=F;
+el('rect',{x:L,y:Y(1.05*fin),width:W-L-R,height:Math.max(0,Y(0.95*fin)-Y(1.05*fin)),fill:'var(--band)'});
+for(const k of [0.95,1.05])el('line',{x1:L,x2:W-R,y1:Y(k*fin),y2:Y(k*fin),stroke:'var(--acc)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+lab(L+6,Y(0.95*fin)+15,'±5 %','var(--acc)')}
+function dragOn(svg,fn){let d=false;const go=ev=>fn(ev.clientX-svg.getBoundingClientRect().left,ev.clientY-svg.getBoundingClientRect().top);
+svg.addEventListener('pointerdown',ev=>{d=true;svg.setPointerCapture(ev.pointerId);go(ev)});
+svg.addEventListener('pointermove',ev=>{if(d)go(ev)});
+for(const e of ['pointerup','pointercancel'])svg.addEventListener(e,()=>{d=false})}
+function theme(){const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const sync=()=>{const d=isDark();$('bTheme').textContent=d?'Mode clair':'Mode sombre';$('bTheme').setAttribute('aria-pressed',d)};
+try{const st=localStorage.getItem('o1-theme');if(st)root.dataset.theme=st}catch(e){}
+$('bTheme').addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('o1-theme',root.dataset.theme)}catch(e){}sync()});
+sync()}
+
+const CDN='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/',KEY='td11-t1t2';
+const ORIG=$('prog').textContent.replace(/^\n/,''),code=$('code');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TOK=/("""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(#.*)|\b(False|None|True|and|as|break|continue|def|elif|else|for|from|if|import|in|is|lambda|not|or|return|while)\b|(\b\d+\.?\d*(?:e[+-]?\d+)?)|(\.\.\.)/g;
+const CL=['s','c','k','n','todo'];
+function paint(){const s=code.value;let h='',i=0;
+for(const m of s.matchAll(TOK)){h+=esc(s.slice(i,m.index))+`<span class="${CL[m.slice(1).findIndex(x=>x!=null)]}">${esc(m[0])}</span>`;i=m.index+m[0].length}
+$('hl').innerHTML=h+esc(s.slice(i))+'\n';
+$('gut').textContent=s.split('\n').map((_,k)=>k+1).join('\n')}
+let undo=null;
+const resetLabel=()=>{$('bReset').textContent=undo==null?'Revenir au programme de départ':'Annuler : retrouver mon programme'};
+function changed(){undo=null;resetLabel();store()}
+function store(){paint();try{localStorage.setItem(KEY,code.value)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+code.value=saved||ORIG;paint();
+code.addEventListener('input',changed);
+// saisie : passe par execCommand pour garder l'annulation Ctrl+Z
+const type=t=>{if(!document.execCommand('insertText',false,t)){code.setRangeText(t,code.selectionStart,code.selectionEnd,'end');changed()}};
+let esced=false;
+code.addEventListener('keydown',ev=>{
+if(ev.key==='Escape'){esced=true;return}
+if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();go();return}
+if(ev.key==='Tab'&&!ev.shiftKey&&!esced){ev.preventDefault();type('    ')}
+else if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();const l=code.value.slice(0,code.selectionStart).split('\n').pop();type('\n'+l.match(/^ */)[0]+(/:\s*(#.*)?$/.test(l)?'    ':''))}
+if(ev.key!=='Shift')esced=false});
+// sélectionne la valeur à compléter et l'amène à l'écran
+function pick(re){const m=code.value.match(re);if(!m){status('Ligne introuvable : revenez au programme de départ.');return}
+const a=m.index+m[1].length,b=a+m[2].length;code.focus({preventScroll:true});code.setSelectionRange(a,b);
+const ed=code.parentNode,lh=parseFloat(getComputedStyle(code).lineHeight),l=code.value.slice(0,a).split('\n').length-1;
+ed.scrollTop=Math.max(0,l*lh-ed.clientHeight/3);ed.scrollLeft=0}
+$('bK').onclick=()=>pick(/^(K *= *)([^#\n]*?)(?= *(#|$))/m);
+$('bS').onclick=()=>pick(/^(s_mes *= *np\.array\(\[)([^\]]*)/m);
+$('bReset').onclick=()=>{if(undo==null){if(code.value===ORIG)return;undo=code.value;code.value=ORIG}else{code.value=undo;undo=null}resetLabel();store()};
+$('bDl').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([code.value],{type:'text/x-python'}));a.href=u;a.download='identification_T1_T2.py';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+let w=null,state='',queued=false;
+function status(t,on){$('stat').textContent=t;$('stat').classList.toggle('on',!!on)}
+function tip(lines){$('tip').textContent='';for(const l of lines){const p=document.createElement('p');p.textContent=l;$('tip').appendChild(p)}}
+const clear=()=>{tip([]);$('out').textContent='';$('err').textContent='';$('figs').textContent=''};
+const btn=()=>{$('bRun').textContent=state==='fail'?'Réessayer':'Exécuter';$('bRun').disabled=state==='run'||queued;$('bStop').disabled=!(state==='run'||queued)};
+function boot(msg){state='load';status(msg||'Chargement de Python…',true);btn();
+const src=$('wk').textContent.replaceAll('CDN',CDN);
+// page ouverte depuis un dossier (file://) : seule une adresse data: est acceptée pour ce type de worker
+const u=location.protocol==='file:'?'data:text/javascript;charset=utf-8,'+encodeURIComponent(src):URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+try{w=new Worker(u,{type:'module'})}catch(e){fail();return}
+const me=w;w.onerror=()=>{if(w===me)fail()};
+w.onmessage=ev=>{if(w!==me)return;const {t,d}=ev.data;
+if(t==='step')status(queued?'Votre programme sera exécuté dès que Python sera chargé…':d,true);
+else if(t==='ready'){state='ready';if(queued){queued=false;exec()}else status('Python est prêt.')}
+else if(t==='out')$('out').textContent+=d;
+else if(t==='fig')figure(d);
+else if(t==='done'){state='ready';const bad=!!d.err;status(bad?'Le programme s\'est arrêté sur une erreur.':'Exécution terminée.');tip(d.tip?d.tip.split('\n'):[]);$('err').textContent=d.err;show()}
+else if(t==='fail')fail();
+btn()}}
+function fail(){if(w)w.terminate();w=null;state='fail';queued=false;status('Python n\'a pas pu être chargé.');tip(['Vérifiez la connexion Internet, puis appuyez sur Réessayer. Si le problème persiste, mettez votre navigateur à jour.']);btn()}
+// couleurs de matplotlib reliées au thème de la page
+const COL={'#000000':'var(--ink)','#ffffff':'var(--panel)','#b0b0b0':'var(--line)','#cccccc':'var(--line)'};
+function figure(s){const d=new DOMParser().parseFromString(s.replace(/#(000000|ffffff|b0b0b0|cccccc)\b/g,c=>COL[c]),'image/svg+xml').documentElement;
+d.removeAttribute('width');d.removeAttribute('height');d.setAttribute('role','img');d.setAttribute('aria-label','Tracé produit par le programme');$('figs').appendChild(document.importNode(d,true))}
+function show(){const r=$('res').getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.6)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function exec(){clear();state='run';status('Calcul en cours…',true);w.postMessage(code.value);btn()}
+function go(){if(state==='fail'){clear();boot();return}
+if(state==='ready'){exec();show()}else if(state==='load'&&!queued){queued=true;clear();status('Votre programme sera exécuté dès que Python sera chargé…',true);btn();show()}}
+$('bRun').onclick=go;
+$('bStop').onclick=()=>{if(state==='load'){queued=false;status('Chargement de Python…',true);btn();return}w.terminate();boot('Programme arrêté. Redémarrage de Python…')};
+theme();boot();
+}
+</script>
+</body>
+</html>
